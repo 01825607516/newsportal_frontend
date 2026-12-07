@@ -2,13 +2,16 @@
   <section v-if="stories.length" class="news-grid" :style="{ '--cols': cols }" :aria-label="title">
     <h2 class="news-grid__title">{{ title }}</h2>
     <div class="news-grid__list">
-      <NuxtLink v-for="story in stories" :key="story.id" class="news-card" :to="newsLink(story)">
-        <span class="news-card__img">
-          <img v-if="story.image" v-backend-image :src="backendImageAtSize(story.image, 400)" :alt="story.imageCaption || story.title">
-        </span>
-        <span class="news-card__title">{{ story.title }}</span>
-        <time v-if="story.timeLabel">{{ story.timeLabel }}</time>
-      </NuxtLink>
+      <div v-for="story in stories" :key="story.id" class="news-card-wrap">
+        <NuxtLink class="news-card" :to="newsLink(story)">
+          <span class="news-card__img">
+            <img v-if="story.image" v-backend-image :src="backendImageAtSize(story.image, 400)" :alt="story.imageCaption || story.title">
+          </span>
+          <span class="news-card__title">{{ story.title }}</span>
+          <time v-if="story.timeLabel">{{ story.timeLabel }}</time>
+        </NuxtLink>
+        <SaveButton class="news-card__save" :news-id="story.id" />
+      </div>
     </div>
   </section>
 </template>
@@ -28,6 +31,8 @@ const { backendImageAtSize } = useBackendImage()
 .news-grid { margin-top: 2.5rem; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .news-grid__title { margin: 0 0 1rem; padding-top: .6rem; border-top: 3px solid #999; font-size: 1.1rem; font-weight: 700; }
 .news-grid__list { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1.25rem; }
+.news-card-wrap { position: relative; min-width: 0; }
+.news-card__save { position: absolute; top: .5rem; right: .5rem; }
 .news-card { display: block; color: inherit; text-decoration: none; }
 .news-card__img { display: block; overflow: hidden; aspect-ratio: 1.5; background: #eee; }
 .news-card__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
