@@ -30,6 +30,12 @@ export default defineEventHandler(async (event) => {
         excerpt: news.news_details_brief || news.news_sub_headline || '',
         details: news.news_details || '',
         reporter: news.news_reporter || news.reporter_names || '',
+        // Linkable reporters ({ id, name }); `reporter` above stays as the plain-text fallback.
+        reporters: Array.isArray(news.reporters)
+          ? news.reporters
+              .filter((r: any) => r && Number.isInteger(Number(r.id)) && String(r.name || '').trim())
+              .map((r: any) => ({ id: String(r.id), name: String(r.name).trim() }))
+          : [],
         category: news.category_name || news.category_en_name || 'News',
         publishedAt: news.published_at || [news.news_pub_date, news.news_pub_time].filter(Boolean).join(' '),
         image: newsImageUrl(news.cover_img, base, 500, config.public.imageAd),
