@@ -16,7 +16,7 @@ function goBack() {
   navigateTo('/')
 }
 
-const { data: response, pending, error } = useFetch(() => `/api/news/${encodeURIComponent(newsId.value || '0')}`, {
+const { data: response, pending, error, refresh } = useFetch(() => `/api/news/${encodeURIComponent(newsId.value || '0')}`, {
   key: computed(() => `news-article-${newsId.value}`),
   watch: [newsId],
   immediate: Boolean(newsId.value)
@@ -27,13 +27,32 @@ const safeDetails = computed(() => sanitizeArticleHtml(article.value?.details ||
 const pageTitle = computed(() => article.value?.title || 'সংবাদ')
 
 
+// ---- শেয়ার (Facebook / WhatsApp / লিংক কপি) ----
+const copied = ref(false)
+const pageUrl = () => (import.meta.client ? window.location.href : '')
+const shareLinks = computed(() => {
+  const url = encodeURIComponent(pageUrl())
+  const title = encodeURIComponent(pageTitle.value)
+  return [
+    { key: 'fb', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+    { key: 'wa', label: 'WhatsApp', href: `https://wa.me/?text=${title}%20${url}` }
+  ]
+})
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(pageUrl())
+    copied.value = true
+    window.setTimeout(() => { copied.value = false }, 2000)
+  } catch { /* clipboard blocked: nothing to do */ }
+}
+
 // ---- সাইডবারের "সর্বশেষ" (৫টি) আর নিচের "আরও দেখুন" (এই খবরের related) ----
 const { stories, latestStories: pickLatest, relatedStories: pickRelated } = useNewsFeed()
 const latestStories = computed(() => pickLatest(LATEST_LIMIT, newsId.value))
 const relatedStories = computed(() => {
   // Feed-e ei khobor-er category id thake; na thakle article-er category nam diye milai.
   const inFeed = stories.value.find((story) => String(story.id) === newsId.value)
-  return pickRelated(inFeed || { id: newsId.value, category: (article.value as any)?.category })
+  return pickRelated(inFeed || { id: newsId.value, category: (article.value as any)?.category }, stories.value.length)
 })
 
 useHead(() => ({
@@ -123,9 +142,15 @@ function sanitizeArticleHtml(html: string): string {
         </svg>
         <span>পেছনে ফিরুন</span>
       </button>
-      <div v-if="pending" class="article-state">সংবাদটি লোড হচ্ছে…</div>
+      <div v-if="pending" class="article-state" role="status">সংবাদটি লোড হচ্ছে…</div>
       <section v-else-if="!newsId" class="article-state" role="alert">এই সংবাদটি খুঁজে পাওয়া যায়নি।</section>
-      <section v-else-if="error || !article" class="article-state" role="alert">সংবাদটি এখন দেখা যাচ্ছে না। এটি প্রকাশিত কি না যাচাই করুন।</section>
+      <section v-else-if="error || !article" class="article-state" role="alert">
+        <p>সংবাদটি এখন দেখা যাচ্ছে না। এটি প্রকাশিত কি না যাচাই করুন।</p>
+        <div class="article-state__actions">
+          <button class="article-back" type="button" @click="refresh()">আবার চেষ্টা করুন</button>
+          <NuxtLink class="article-back" to="/">প্রথম পাতা</NuxtLink>
+        </div>
+      </section>
 
       <div v-else class="article-layout">
         <article class="article">
@@ -145,6 +170,12 @@ function sanitizeArticleHtml(html: string): string {
           </figure>
 
           <div v-if="safeDetails" class="article-body" v-html="safeDetails"></div>
+
+          <div v-if="safeDetails" class="article-share" role="group" aria-label="শেয়ার করুন">
+            <span>শেয়ার করুন</span>
+            <a v-for="item in shareLinks" :key="item.key" class="article-back" :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
+            <button class="article-back" type="button" @click="copyLink">{{ copied ? '✓ কপি হয়েছে' : 'লিংক কপি' }}</button>
+          </div>
 
           <NewsCardGrid title="আরও দেখুন" :stories="relatedStories" :cols="3" />
         </article>
@@ -198,7 +229,7 @@ function sanitizeArticleHtml(html: string): string {
 .article-body :deep(h2), .article-body :deep(h3), .article-body :deep(h4) { margin: 2rem 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; line-height: 1.45; }
 .article-body :deep(a) { color: #bd3131; text-decoration: underline; text-underline-offset: 3px; }
 .article-body :deep(img) { max-width: 100%; height: auto; }
-.article-body :deep(iframe) { width: 100%; min-height: 300px; border: 0; }
+.article-body :deep(iframe) { width: 100%; aspect-ratio: 16 / 9; min-height: 220px; border: 0; }
 /* উদ্ধৃতি বক্স: ছাপা পত্রিকার "ARE WE ALONE?" বক্সের মতো কোণ-বন্ধনী */
 .article-body :deep(blockquote) { position: relative; margin: 2rem 0; padding: 1.4rem 2rem; color: #111; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: 1.35rem; line-height: 1.7; text-align: center; }
 .article-body :deep(blockquote)::before, .article-body :deep(blockquote)::after { content: ''; position: absolute; width: 22px; height: 100%; top: 0; border: 5px solid #bbb; }
@@ -218,6 +249,11 @@ function sanitizeArticleHtml(html: string): string {
 .side-list a { color: #111; font-weight: 500; line-height: 1.55; text-decoration: none; }
 .side-list a:hover { color: #bd3131; }
 
+.article-share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #ddd; }
+.article-share > span { margin-right: .3rem; font-weight: 700; }
+.article-share .article-back { margin: 0; text-decoration: none; }
+.article-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+.article-state__actions .article-back { margin: 0; text-decoration: none; }
 .article-state { padding: 3rem 1rem; background: #f4f5f7; border-radius: .6rem; text-align: center; }
 
 @media (max-width: 900px) {

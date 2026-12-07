@@ -2,7 +2,7 @@
   <section v-if="stories.length" class="news-grid" :style="{ '--cols': cols }" :aria-label="title">
     <h2 class="news-grid__title">{{ title }}</h2>
     <div class="news-grid__list">
-      <NuxtLink v-for="story in stories" :key="story.id" class="news-card" :to="newsLink(story)">
+      <NuxtLink v-for="story in visibleStories" :key="story.id" class="news-card" :to="newsLink(story)">
         <span class="news-card__img">
           <img v-if="story.image" v-backend-image :src="backendImageAtSize(story.image, 400)" :alt="story.imageCaption || story.title">
         </span>
@@ -10,17 +10,22 @@
         <time v-if="story.timeLabel">{{ story.timeLabel }}</time>
       </NuxtLink>
     </div>
+    <button v-if="visibleStories.length < stories.length" type="button" class="news-grid__more" @click="visibleCount += moreStep">আরও</button>
   </section>
 </template>
 
 <script setup>
-// Khobor-er card grid. Section page-er "সব বিভাগের সর্বশেষ" (10 ta) ar news page-er "আরও দেখুন" (related) duto jaygay-i use hoy.
+// Khobor-er card grid. News page-er "আরও দেখুন" related stories-er jonno use hoy.
 //   <NewsCardGrid title="আরও দেখুন" :stories="list" :cols="3" />
-defineProps({
+const props = defineProps({
   title: { type: String, required: true },
   stories: { type: Array, default: () => [] },
-  cols: { type: Number, default: 3 }
+  cols: { type: Number, default: 3 },
+  moreStep: { type: Number, default: 6 }
 })
+const visibleCount = ref(props.moreStep)
+const visibleStories = computed(() => props.stories.slice(0, visibleCount.value))
+watch(() => props.stories, () => { visibleCount.value = props.moreStep })
 const { backendImageAtSize } = useBackendImage()
 </script>
 
@@ -35,6 +40,8 @@ const { backendImageAtSize } = useBackendImage()
 .news-card__title { display: block; margin-top: .55rem; font-weight: 600; line-height: 1.5; }
 .news-card:hover .news-card__title { color: #bd3131; }
 .news-card time { display: block; margin-top: .25rem; color: #888; font-size: .8rem; }
+.news-grid__more { display: block; margin: 20px auto 0; padding: 7px 34px; border: 0; border-radius: 20px; background: #1a73e8; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.news-grid__more:hover { background: #155ab6; }
 @media (max-width: 900px) { .news-grid__list { grid-template-columns: repeat(min(var(--cols), 3), minmax(0, 1fr)); } }
 @media (max-width: 575px) { .news-grid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .8rem; } .news-card__title { font-size: .92rem; } }
 </style>

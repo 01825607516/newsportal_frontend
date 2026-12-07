@@ -3,16 +3,61 @@
 
 // Kon page-e koyta khobor dekhabe (ekhane change korlei shob jayga-e change hoy)
 export const LATEST_LIMIT = 5          // "সর্বশেষ" list: home, news page sidebar, tab -- prottek jaygay 5 ta
-export const ALL_CATEGORY_LIMIT = 10   // section page-er niche: shob category er shorboshesh 10 ta
 export const RELATED_LIMIT = 6         // news page-er "আরও দেখুন": ei khobor-er related 6 ta
 
 // pattern = backend category-r nam / en_name / key_name-er sathe milabe. null = shob khobor.
 export const SECTIONS = {
   latest: { label: 'সর্বশেষ', pattern: null },
-  bangladesh: { label: 'বাংলাদেশ', pattern: /\b(bangladesh|national|local)\b|বাংলাদেশ|জাতীয়|দেশীয়/i },
+  bangladesh: {
+    label: 'বাংলাদেশ',
+    pattern: /\b(bangladesh|national|local)\b|বাংলাদেশ|জাতীয়|দেশীয়/i,
+    // Backend-e ei section-er nijer sub-category (children) na thakle ei list-i header dropdown ar section page-e dekhabe.
+    // Backend-e sub-category thakle oigulo-i priority pay. Notun sub add korte ekta line joda dao.
+    subs: [
+      { id: 'capital', label: 'রাজধানী', pattern: /dhaka|capital|ঢাকা|রাজধানী/i },
+      { id: 'district', label: 'জেলা', pattern: /district|জেলা/i },
+      { id: 'coronavirus', label: 'করোনাভাইরাস', pattern: /coronavirus|covid|করোনা/i },
+      { id: 'crime', label: 'অপরাধ', pattern: /crime|অপরাধ/i },
+      { id: 'environment', label: 'পরিবেশ', pattern: /environment|পরিবেশ/i }
+    ]
+  },
   politics: { label: 'রাজনীতি', pattern: /\b(politics?|political)\b|রাজনীতি/i },
-  world: { label: 'বিশ্ব', pattern: /\b(world|international|global)\b|বিশ্ব|আন্তর্জাতিক/i },
-  business: { label: 'বাণিজ্য', pattern: /\b(business|economy|finance)\b|বাণিজ্য|অর্থনীতি/i },
+  world: {
+    label: 'বিশ্ব',
+    pattern: /\b(world|international|global)\b|বিশ্ব|আন্তর্জাতিক/i,
+    // বিশ্ব পাতার নির্দিষ্ট বিষয়গুলো মেনু এবং পাতার লিংক—দুই জায়গাতেই দেখাই।
+    preferStaticSubs: true,
+    subs: [
+      { id: 'iran-war', label: 'ইরান যুদ্ধ', pattern: /\biran\b|ইরান/i },
+      { id: 'india', label: 'ভারত', pattern: /\bindia\b|ভারত/i },
+      { id: 'pakistan', label: 'পাকিস্তান', pattern: /\bpakistan\b|পাকিস্তান/i },
+      { id: 'china', label: 'চীন', pattern: /\bchina\b|চীন/i },
+      { id: 'middle-east', label: 'মধ্যপ্রাচ্য', pattern: /middle east|মধ্যপ্রাচ্য/i },
+      { id: 'united-states', label: 'যুক্তরাষ্ট্র', pattern: /\b(united states|usa|u\.s\.)\b|যুক্তরাষ্ট্র|আমেরিকা/i },
+      { id: 'asia', label: 'এশিয়া', pattern: /\basia\b|এশিয়া/i },
+      { id: 'europe', label: 'ইউরোপ', pattern: /\beurope\b|ইউরোপ/i },
+      { id: 'africa', label: 'আফ্রিকা', pattern: /\bafrica\b|আফ্রিকা/i },
+      { id: 'latin-america', label: 'লাতিন আমেরিকা', pattern: /latin america|লাতিন আমেরিকা/i }
+    ]
+  },
+  business: {
+    label: 'বাণিজ্য',
+    pattern: /\b(business|economy|finance)\b|বাণিজ্য|অর্থনীতি/i,
+    preferStaticSubs: true,
+    subs: [
+      { id: 'share-market', label: 'শেয়ারবাজার', pattern: /share market|stock market|capital market|শেয়ারবাজার|শেয়ারবাজার|পুঁজিবাজার/i },
+      { id: 'bank', label: 'ব্যাংক', pattern: /\bbank(s|ing)?\b|ব্যাংক/i },
+      { id: 'industry', label: 'শিল্প', pattern: /\bindustr(y|ies|ial)\b|শিল্প/i },
+      { id: 'economy', label: 'অর্থনীতি', pattern: /\beconom(y|ic)\b|অর্থনীতি/i },
+      { id: 'world-trade', label: 'বিশ্ববাণিজ্য', pattern: /world trade|international trade|বিশ্ববাণিজ্য|বিশ্ব বাণিজ্য/i },
+      { id: 'analysis', label: 'বিশ্লেষণ', pattern: /analysis|বিশ্লেষণ/i },
+      { id: 'your-money', label: 'আপনার টাকা', pattern: /your money|personal finance|আপনার টাকা/i },
+      { id: 'entrepreneur', label: 'উদ্যোক্তা', pattern: /entrepreneur(ship)?|উদ্যোক্তা/i },
+      { id: 'corporate-news', label: 'করপোরেট সংবাদ', pattern: /corporate|করপোরেট|কর্পোরেট/i },
+      { id: 'budget-2026-27', label: 'বাজেট ২০২৬-২৭', pattern: /budget.*2026|2026.*budget|বাজেট.*২০২৬|২০২৬.*বাজেট/i },
+      { id: 'hat-bazaar', label: 'হাটবাজার', pattern: /hat bazaar|marketplace|হাটবাজার|হাট বাজার/i }
+    ]
+  },
   opinion: { label: 'মতামত', pattern: /\b(opinion|editorial|column)\b|মতামত|সম্পাদকীয়/i },
   sports: { label: 'খেলা', pattern: /\b(sports?)\b|খেলা|ক্রীড়া/i },
   entertainment: { label: 'বিনোদন', pattern: /\b(entertainment|cinema)\b|বিনোদন/i },

@@ -4,7 +4,7 @@
 | --- | --- |
 | `layout/` | `SiteHeader.vue`, `SiteFooter.vue` — সব page-এর উপরে/নিচে (মেনু আসে `data/sections.js` থেকে) |
 | `ads/` | `AdSlot.vue` (নিজের বিজ্ঞাপন, `composables/useAds.js`-এ ঠিক করুন), `GoogleAdSlot.vue` (AdSense, `.env`-এ `NUXT_PUBLIC_ADSENSE_*` লাগে) |
-| `news/` | `NewsCardGrid.vue` — খবরের card grid। বিভাগের পাতার "সব বিভাগের সর্বশেষ" আর খবরের পাতার "আরও দেখুন" দুটোই এটা দিয়ে |
+| `news/` | `NewsCardGrid.vue` — খবরের card grid। খবরের পাতার "আরও দেখুন" অংশে এটা ব্যবহার হয় |
 | `home/` | হোম পেজের এক একটি অংশ (নিচে) |
 | `home/section/` | হোম পেজের "বাকি সেকশন"-এর layout গুলো |
 

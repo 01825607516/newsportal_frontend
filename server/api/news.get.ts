@@ -66,7 +66,8 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const requestedCategoryId = typeof query.category_id === 'string' ? query.category_id : ''
   const requestedCategoryLevel = typeof query.category_level === 'string' ? query.category_level : '1'
-  if (requestedCategoryId && (!/^\d+$/.test(requestedCategoryId) || !['1', '2', '3'].includes(requestedCategoryLevel))) {
+  const requestedPage = typeof query.page === 'string' && /^\d+$/.test(query.page) ? Math.max(1, Number(query.page)) : 1
+  if ((requestedCategoryId && (!/^\d+$/.test(requestedCategoryId) || !['1', '2', '3'].includes(requestedCategoryLevel))) || requestedPage > 10000) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid category filter.' })
   }
 
@@ -75,13 +76,13 @@ export default defineEventHandler(async (event) => {
     return `${base}/api/v1/tables/${table}?${params.toString()}`
   }
 
-  const cacheKey = requestedCategoryId ? `news:${requestedCategoryLevel}:${requestedCategoryId}` : 'news:all'
+  const cacheKey = `${requestedCategoryId ? `news:${requestedCategoryLevel}:${requestedCategoryId}` : 'news:all'}:page:${requestedPage}`
 
   try {
     return await cachedServerRequest(cacheKey, 60_000, async () => {
     const [newsResult, infoResult, imageResult, categoryResult] = await Promise.all([
       $fetch<ApiRows<NewsRow>>(tableUrl('news_common_info', {
-        per_page: '100', order_by: 'news_pub_date', direction: 'desc',
+        per_page: '100', page: String(requestedPage), order_by: 'news_pub_date', direction: 'desc',
         fields: 'news_id,news_headline,news_details_brief,news_reporter,news_status,cat_id,cat_child_1,cat_child_2,news_pub_date,news_pub_time,news_type',
         ...(requestedCategoryId ? {
           [`filter[${requestedCategoryLevel === '1' ? 'cat_id' : requestedCategoryLevel === '2' ? 'cat_child_1' : 'cat_child_2'}]`]: requestedCategoryId
