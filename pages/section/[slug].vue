@@ -108,7 +108,13 @@ const loadMoreStories = async () => {
 }
 const sectionStories = computed(() => {
   if (isLatest.value) return [...stories.value, ...extra.value] // সব category-র সর্বশেষ
-  if (slug.value === 'video') return [...stories.value, ...extra.value].filter((story) => Number(story.type) === 3)
+  if (slug.value === 'video') {
+    let videos = [...stories.value, ...extra.value].filter((story) => Number(story.type) === 3)
+    if (activeSub.value?.pattern) {
+      videos = videos.filter((story) => categoryMatches(story, activeSub.value.pattern))
+    }
+    return videos
+  }
   const pattern = section.value.pattern
   let list = pattern ? stories.value.filter((story) => categoryMatches(story, pattern)
     || (slug.value === 'world' && current.value.children.some((child) => child.pattern && categoryMatches(story, child.pattern)))) : stories.value
