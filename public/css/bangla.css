@@ -1,0 +1,31 @@
+/* Bangla font fallback: original Latin fonts first, Noto Sans Bengali for Bangla glyphs. Auto-generated from style.css font rules. */
+html[lang="bn"] body, html[lang="bn"] input, html[lang="bn"] textarea, html[lang="bn"] button, html[lang="bn"] select { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+body { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+h1, h2, h3, h4, h5, h6 { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.btn { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+label { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.entry__meta-category { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.entry-date-label { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.trending-now__label { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.all-posts-url { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.widget_tag_cloud a,
+.entry__tags a { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+figcaption { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.final-review__score-number { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.comment-author { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.nav__menu > li > a { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.nav__megamenu-list a { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.nav__search-mobile-input { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.sidenav__menu-dropdown a { font-family: "Source Sans Pro", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.sidenav__menu-url { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+.post-password-form label + input { font-family: "Montserrat", "Noto Sans Bengali", "Hind Siliguri", "Kalpurush", "SolaimanLipi", sans-serif; }
+
+/* ---- Bangla / English news toggle (header) ---- */
+.lang-toggle-wrap { display: flex; align-items: center; margin-right: 14px; }
+.lang-toggle {
+  display: inline-flex; align-items: center; padding: 2px; border: 1px solid #e0e0e0; border-radius: 20px;
+  background: #fff; cursor: pointer; line-height: 1; font-size: 13px; font-weight: 600;
+}
+.lang-toggle__opt { padding: 6px 11px; border-radius: 16px; color: #555; transition: background .2s, color .2s; }
+.lang-toggle__opt.is-active { background: #111; color: #fff; }
+.lang-toggle:focus-visible { outline: 2px solid #111; outline-offset: 2px; }

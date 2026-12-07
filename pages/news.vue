@@ -1,0 +1,232 @@
+<script setup lang="ts">
+import { LATEST_LIMIT } from '~/data/sections'
+
+const route = useRoute()
+const router = useRouter()
+const runtime = useRuntimeConfig()
+const newsId = computed(() => String(route.query.id || '').trim())
+
+function goBack() {
+  const previousRoute = router.options.history.state.back
+  if (typeof previousRoute === 'string' && previousRoute.startsWith('/')) {
+    router.back()
+    return
+  }
+
+  navigateTo('/')
+}
+
+const { data: response, pending, error } = useFetch(() => `/api/news/${encodeURIComponent(newsId.value || '0')}`, {
+  key: computed(() => `news-article-${newsId.value}`),
+  watch: [newsId],
+  immediate: Boolean(newsId.value)
+})
+
+const article = computed(() => response.value?.data)
+const safeDetails = computed(() => sanitizeArticleHtml(article.value?.details || ''))
+const pageTitle = computed(() => article.value?.title || 'সংবাদ')
+
+
+// ---- সাইডবারের "সর্বশেষ" (৫টি) আর নিচের "আরও দেখুন" (এই খবরের related) ----
+const { stories, latestStories: pickLatest, relatedStories: pickRelated } = useNewsFeed()
+const latestStories = computed(() => pickLatest(LATEST_LIMIT, newsId.value))
+const relatedStories = computed(() => {
+  // Feed-e ei khobor-er category id thake; na thakle article-er category nam diye milai.
+  const inFeed = stories.value.find((story) => String(story.id) === newsId.value)
+  return pickRelated(inFeed || { id: newsId.value, category: (article.value as any)?.category })
+})
+
+useHead(() => ({
+  title: pageTitle.value,
+  meta: [{ name: 'description', content: article.value?.excerpt || '' }],
+  link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;700&display=swap' }]
+}))
+
+function sanitizeArticleHtml(html: string): string {
+  if (!import.meta.client || !html) return ''
+
+  const parsed = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html')
+  const root = parsed.body.firstElementChild
+  const allowed = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'A', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'SPAN', 'FIGURE', 'FIGCAPTION', 'IMG', 'IFRAME'])
+  const imageBase = String(runtime.public.imageBase || '').replace(/\/+$/, '')
+
+  const clean = (parent: Element) => {
+    for (const child of [...parent.children]) {
+      const tag = child.tagName
+      if (!allowed.has(tag)) {
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OBJECT' || tag === 'EMBED') child.remove()
+        else {
+          clean(child)
+          child.replaceWith(...child.childNodes)
+        }
+        continue
+      }
+
+      const originalHref = child.getAttribute('href') || ''
+      const originalSrc = child.getAttribute('src') || ''
+      const originalAlt = child.getAttribute('alt') || ''
+      for (const attribute of [...child.attributes]) child.removeAttribute(attribute.name)
+
+      if (tag === 'A') {
+        try {
+          const link = new URL(originalHref, window.location.origin)
+          if (['http:', 'https:', 'mailto:'].includes(link.protocol)) {
+            child.setAttribute('href', link.href)
+            child.setAttribute('rel', 'noopener noreferrer')
+            if (link.protocol !== 'mailto:') child.setAttribute('target', '_blank')
+          }
+        } catch { /* discard malformed links */ }
+      } else if (tag === 'IMG') {
+        try {
+          const source = new URL(originalSrc, window.location.origin)
+          const newsPath = source.pathname.match(/(?:^|\/)images\/news\/(.+)$/)
+          if (newsPath && imageBase) {
+            const backendImage = new URL(`${imageBase}/image/images/news/${newsPath[1]}`)
+            backendImage.searchParams.set('size', '500')
+            if (runtime.public.imageAd || source.searchParams.get('ad') === '1') backendImage.searchParams.set('ad', '1')
+            source.href = backendImage.href
+          }
+          if (['http:', 'https:'].includes(source.protocol)) child.setAttribute('src', source.href)
+          child.setAttribute('alt', originalAlt)
+          child.setAttribute('loading', 'lazy')
+        } catch { child.remove() }
+      } else if (tag === 'IFRAME') {
+        try {
+          const video = new URL(originalSrc)
+          if (!['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com'].includes(video.hostname) || !video.pathname.startsWith('/embed/')) {
+            child.remove()
+            continue
+          }
+          child.setAttribute('src', video.href)
+          child.setAttribute('title', 'News video')
+          child.setAttribute('loading', 'lazy')
+          child.setAttribute('allowfullscreen', '')
+          child.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
+        } catch { child.remove(); continue }
+      }
+
+      clean(child)
+    }
+  }
+
+  if (root) clean(root)
+  return root?.innerHTML || ''
+}
+</script>
+
+<template>
+  <div class="public-news-page">
+    <main class="article-main">
+      <button class="article-back" type="button" @click="goBack">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+          <path d="M19 12H5m0 0 7 7m-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>পেছনে ফিরুন</span>
+      </button>
+      <div v-if="pending" class="article-state">সংবাদটি লোড হচ্ছে…</div>
+      <section v-else-if="!newsId" class="article-state" role="alert">এই সংবাদটি খুঁজে পাওয়া যায়নি।</section>
+      <section v-else-if="error || !article" class="article-state" role="alert">সংবাদটি এখন দেখা যাচ্ছে না। এটি প্রকাশিত কি না যাচাই করুন।</section>
+
+      <div v-else class="article-layout">
+        <article class="article">
+          <header class="article-head">
+            <p class="article-category">{{ article.category }}</p>
+            <h1>{{ article.title }}</h1>
+            <p v-if="article.excerpt" class="article-excerpt">{{ article.excerpt }}</p>
+            <div class="article-meta">
+              <span v-if="article.reporter" class="article-byline">প্রতিবেদক: <b>{{ article.reporter }}</b></span>
+              <time v-if="article.publishedAt">{{ article.publishedAt }}</time>
+            </div>
+          </header>
+
+          <figure v-if="article.image" class="article-cover">
+            <img :src="article.image" :alt="article.imageCaption || article.title">
+            <figcaption v-if="article.imageCaption">{{ article.imageCaption }}</figcaption>
+          </figure>
+
+          <div v-if="safeDetails" class="article-body" v-html="safeDetails"></div>
+
+          <NewsCardGrid title="আরও দেখুন" :stories="relatedStories" :cols="3" />
+        </article>
+
+        <aside class="article-side">
+          <section v-if="latestStories.length" class="side-box">
+            <h2 class="side-title">সর্বশেষ</h2>
+            <ol class="side-list">
+              <li v-for="(story, i) in latestStories" :key="story.id">
+                <span class="side-list__num">{{ bnDigits(i + 1) }}</span>
+                <NuxtLink :to="newsLink(story)">{{ story.title }}</NuxtLink>
+              </li>
+            </ol>
+          </section>
+          <AdSlot name="newsSidebar" />
+        </aside>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.public-news-page { min-height: 60vh; background: #fff; color: #1d1d1f; font-family: 'Noto Sans Bengali', sans-serif; }
+.article-main { width: min(100% - 2rem, 1080px); margin: 1.5rem auto 3rem; }
+.article-back { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; margin: 0 0 1rem; padding: .45rem .8rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #333; font: inherit; font-size: .95rem; cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.article-back svg { width: 18px; height: 18px; }
+.article-back:hover { border-color: #d71920; background: #fff7f7; color: #b9151b; }
+.article-back:focus-visible { outline: 2px solid #d71920; outline-offset: 3px; }
+.article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 2.5rem; align-items: start; animation: news-in .6s ease-out both; }
+@keyframes news-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.article { min-width: 0; }
+
+/* ---- শিরোনাম অংশ ---- */
+.article-category { display: flex; align-items: center; gap: .6rem; margin: 0 0 .8rem; color: #d71920; font-size: .95rem; font-weight: 700; }
+.article-category::before { content: ''; width: 28px; height: 4px; background: #d71920; }
+.article-head h1 { margin: 0 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: clamp(1.9rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.35; }
+.article-excerpt { margin: 0 0 1.1rem; color: #444; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.7; }
+.article-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.25rem; margin-bottom: 1.4rem; padding: .7rem 0; border-top: 2px solid #111; border-bottom: 1px solid #ddd; color: #666; font-size: .88rem; }
+.article-byline b { color: #111; }
+
+/* ---- ছবি ---- */
+.article-cover { margin: 0 0 1.6rem; }
+.article-cover img { display: block; width: 100%; max-height: 560px; object-fit: cover; background: #eee; }
+.article-cover figcaption { margin-top: .6rem; padding-left: .7rem; border-left: 3px solid #d71920; color: #555; font-size: .88rem; line-height: 1.55; }
+
+/* ---- লেখা ---- */
+.article-body { color: #222; font-size: 1.12rem; line-height: 1.95; overflow-wrap: anywhere; }
+.article-body :deep(p) { margin: 0 0 1.25rem; }
+/* প্রথম অক্ষর বড় (ছাপা পত্রিকার মতো). বন্ধ করতে নিচের ৫ লাইন মুছুন */
+.article-body :deep(p:first-of-type)::first-letter { float: left; margin: .08em .12em 0 0; color: #d71920; font-family: 'Noto Serif Bengali', serif; font-size: 3.4em; font-weight: 700; line-height: .85; }
+.article-body :deep(h2), .article-body :deep(h3), .article-body :deep(h4) { margin: 2rem 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; line-height: 1.45; }
+.article-body :deep(a) { color: #bd3131; text-decoration: underline; text-underline-offset: 3px; }
+.article-body :deep(img) { max-width: 100%; height: auto; }
+.article-body :deep(iframe) { width: 100%; min-height: 300px; border: 0; }
+/* উদ্ধৃতি বক্স: ছাপা পত্রিকার "ARE WE ALONE?" বক্সের মতো কোণ-বন্ধনী */
+.article-body :deep(blockquote) { position: relative; margin: 2rem 0; padding: 1.4rem 2rem; color: #111; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: 1.35rem; line-height: 1.7; text-align: center; }
+.article-body :deep(blockquote)::before, .article-body :deep(blockquote)::after { content: ''; position: absolute; width: 22px; height: 100%; top: 0; border: 5px solid #bbb; }
+.article-body :deep(blockquote)::before { left: 0; border-right: 0; }
+.article-body :deep(blockquote)::after { right: 0; border-left: 0; }
+.article-body :deep(blockquote p) { margin: 0; }
+
+/* ---- আরও দেখুন: components/news/NewsCardGrid.vue ---- */
+.side-title { margin: 0 0 1rem; padding-top: .6rem; border-top: 3px solid #999; font-size: 1.1rem; font-weight: 700; }
+
+/* ---- ডানের সাইডবার ---- */
+.article-side { position: sticky; top: 1rem; padding-left: 1.5rem; border-left: 1px solid #ddd; }
+.side-box { margin-bottom: 1.5rem; }
+.side-list { margin: 0; padding: 0; list-style: none; }
+.side-list li { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: .4rem; padding: .75rem 0; border-bottom: 1px solid #e5e5e5; }
+.side-list__num { color: #bbb; font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.side-list a { color: #111; font-weight: 500; line-height: 1.55; text-decoration: none; }
+.side-list a:hover { color: #bd3131; }
+
+.article-state { padding: 3rem 1rem; background: #f4f5f7; border-radius: .6rem; text-align: center; }
+
+@media (max-width: 900px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); }
+  .article-side { position: static; margin-top: 2rem; padding-left: 0; border-left: 0; }
+}
+@media (max-width: 575px) {
+  .article-main { width: min(100% - 1.5rem, 1080px); margin-top: .75rem; }
+  .article-body :deep(blockquote) { padding: 1.1rem 1.6rem; font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) { .article-layout { animation: none; } }
+</style>

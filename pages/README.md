@@ -1,0 +1,29 @@
+# Pages folder guide
+
+এই folder-এর প্রতিটি `.vue` file ওয়েবসাইটের একটি page। File-এর নাম থেকেই URL তৈরি হয়।
+
+| ওয়েব ঠিকানা | File | কী দেখায় |
+| --- | --- | --- |
+| `/` | `index.vue` | মূল পাতা (হোম) |
+| `/section/latest`, `/section/bangladesh`, `/section/world` ... | `section/[slug].vue` | মেনুর এক একটি বিভাগের খবর। একটাই file সব বিভাগ চালায় |
+| `/news?id=123` | `news.vue` | একটি খবরের বিস্তারিত |
+
+## সংখ্যা ও মেনু কোথায় বদলাবেন
+
+সব `data/sections.js`-এ:
+
+- `MENU_ITEMS` / `SECTIONS` — মেনুর বিভাগ (নতুন বিভাগ যোগ করতে একটি লাইন)
+- `LATEST_LIMIT = 5` — সব জায়গার "সর্বশেষ" (হোম, খবরের পাতার সাইডবার, ট্যাব)
+- `ALL_CATEGORY_LIMIT = 10` — বিভাগের পাতার নিচে "সব বিভাগের সর্বশেষ খবর"
+- `RELATED_LIMIT = 6` — খবরের পাতার নিচে "আরও দেখুন"
+
+## পাতাগুলোতে কী কী আছে
+
+- **বিভাগের পাতা**: ওই বিভাগের খবর → সবার নিচে সব বিভাগের সর্বশেষ ১০টি খবর (`components/news/NewsCardGrid.vue`)।
+- **খবরের পাতা**: খবর → "আরও দেখুন" (এই খবরের সাথে মিলিয়ে related খবর) → ডানে সর্বশেষ ৫টি।
+
+## নিরাপদ রাখার নিয়ম
+
+- Article-এর HTML `news.vue`-এ `sanitizeArticleHtml` দিয়ে পরিষ্কার হয়। যাচাই ছাড়া `v-html` ব্যবহার করবেন না।
+- Backend API token `.env`-এ রাখুন। `NUXT_PUBLIC_` নামের setting browser-এ দেখা যায়, তাই সেখানে secret লিখবেন না।
+- URL ঠিক রাখতে page সরানো বা rename করার আগে link গুলো দেখে নিন।
