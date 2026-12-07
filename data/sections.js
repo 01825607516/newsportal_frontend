@@ -6,9 +6,6 @@ export const LATEST_LIMIT = 5          // "সর্বশেষ" list: home, ne
 export const ALL_CATEGORY_LIMIT = 10   // section page-er niche: shob category er shorboshesh 10 ta
 export const RELATED_LIMIT = 6         // news page-er "আরও দেখুন": ei khobor-er related 6 ta
 
-// Kon menu-te ম্যাগাজিন + টাইমলাইন UI dekhabe (default: shesh menu = video). Onno menu chaile slug bodlao.
-export const MAGAZINE_SLUG = 'video'
-
 // pattern = backend category-r nam / en_name / key_name-er sathe milabe. null = shob khobor.
 export const SECTIONS = {
   latest: { label: 'সর্বশেষ', pattern: null },

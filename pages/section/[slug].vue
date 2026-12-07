@@ -4,8 +4,6 @@
     <h1>{{ section.label }}</h1>
 
     <p v-if="pending && !ready" class="section-page__message">খবর লোড হচ্ছে…</p>
-    <!-- Menu-r shesh page (ভিডিও): ম্যাগাজিন front + নিচে বাটন -> টাইমলাইন -->
-    <SectionMagazine v-else-if="route.params.slug === MAGAZINE_SLUG" :stories="sectionStories" />
     <p v-else-if="!sectionStories.length" class="section-page__message">এই বিভাগে এখনো কোনো খবর পাওয়া যায়নি।</p>
     <div v-else-if="route.params.slug === 'latest'" class="section-page__editorial">
       <article v-for="story in visibleStories" :key="story.id" class="section-page__editorial-story">
@@ -39,12 +37,12 @@
       @click="visibleCount += 5"
     >আরও খবর দেখুন</button>
 
-    <NewsCardGrid v-if="route.params.slug !== MAGAZINE_SLUG" title="সব বিভাগের সর্বশেষ খবর" :stories="allCategoryStories" :cols="5" />
+    <NewsCardGrid title="সব বিভাগের সর্বশেষ খবর" :stories="allCategoryStories" :cols="5" />
   </main>
 </template>
 
 <script setup>
-import { SECTIONS, ALL_CATEGORY_LIMIT, MAGAZINE_SLUG } from '~/data/sections'
+import { SECTIONS, ALL_CATEGORY_LIMIT } from '~/data/sections'
 
 const route = useRoute()
 const { stories, categoryMatches, pending, ready, latestStories } = useNewsFeed()
