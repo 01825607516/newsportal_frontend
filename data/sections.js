@@ -1,4 +1,5 @@
-// Menu + section (category) er shob hisab ekhane -- header, section page, home feed shobai eta use kore.
+// Section labels/patterns live here. Subcategory links come from backend; subs below only map
+// seeded backend key_name values to existing content filters.
 // Notun menu add korte: ekta line joda dao (slug = URL: /section/<slug>).
 
 // Kon page-e koyta khobor dekhabe (ekhane change korlei shob jayga-e change hoy)
@@ -11,8 +12,6 @@ export const SECTIONS = {
   bangladesh: {
     label: 'বাংলাদেশ',
     pattern: /\b(bangladesh|national|local)\b|বাংলাদেশ|জাতীয়|দেশীয়/i,
-    // Backend-e ei section-er nijer sub-category (children) na thakle ei list-i header dropdown ar section page-e dekhabe.
-    // Backend-e sub-category thakle oigulo-i priority pay. Notun sub add korte ekta line joda dao.
     subs: [
       { id: 'capital', label: 'রাজধানী', pattern: /dhaka|capital|ঢাকা|রাজধানী/i },
       { id: 'district', label: 'জেলা', pattern: /district|জেলা/i },
@@ -25,8 +24,6 @@ export const SECTIONS = {
   world: {
     label: 'বিশ্ব',
     pattern: /\b(world|international|global)\b|বিশ্ব|আন্তর্জাতিক/i,
-    // বিশ্ব পাতার নির্দিষ্ট বিষয়গুলো মেনু এবং পাতার লিংক—দুই জায়গাতেই দেখাই।
-    preferStaticSubs: true,
     subs: [
       { id: 'iran-war', label: 'ইরান যুদ্ধ', pattern: /\biran\b|ইরান/i },
       { id: 'india', label: 'ভারত', pattern: /\bindia\b|ভারত/i },
@@ -43,7 +40,6 @@ export const SECTIONS = {
   business: {
     label: 'বাণিজ্য',
     pattern: /\b(business|economy|finance)\b|বাণিজ্য|অর্থনীতি/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'share-market', label: 'শেয়ারবাজার', pattern: /share market|stock market|capital market|শেয়ারবাজার|শেয়ারবাজার|পুঁজিবাজার/i },
       { id: 'bank', label: 'ব্যাংক', pattern: /\bbank(s|ing)?\b|ব্যাংক/i },
@@ -61,7 +57,6 @@ export const SECTIONS = {
   opinion: {
     label: 'মতামত',
     pattern: /\b(opinion|editorial|column)\b|মতামত|সম্পাদকীয়/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'editorial', label: 'সম্পাদকীয়', pattern: /editorial|সম্পাদকীয়|সম্পাদকীয়/i },
       { id: 'column', label: 'কলাম', pattern: /\bcolumn(s)?\b|কলাম/i },
@@ -74,7 +69,6 @@ export const SECTIONS = {
   sports: {
     label: 'খেলা',
     pattern: /\b(sports?)\b|খেলা|ক্রীড়া/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'cricket', label: 'ক্রিকেট', pattern: /\bcricket\b|ক্রিকেট/i },
       { id: 'football', label: 'ফুটবল', pattern: /\bfootball\b|ফুটবল/i },
@@ -91,7 +85,6 @@ export const SECTIONS = {
   entertainment: {
     label: 'বিনোদন',
     pattern: /\b(entertainment|cinema)\b|বিনোদন/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'television', label: 'টেলিভিশন', pattern: /television|\btv\b|টেলিভিশন/i },
       { id: 'ott', label: 'ওটিটি', pattern: /\bott\b|streaming|ওটিটি/i },
@@ -108,7 +101,6 @@ export const SECTIONS = {
   jobs: {
     label: 'চাকরি',
     pattern: /\b(jobs?|career|employment)\b|চাকরি|নিয়োগ/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'news', label: 'খবর', pattern: /\b(job news|employment news)\b|চাকরির খবর|নিয়োগের খবর|খবর/i },
       { id: 'recruitment', label: 'নিয়োগ', pattern: /recruitment|hiring|নিয়োগ|নিয়োগ/i },
@@ -119,7 +111,6 @@ export const SECTIONS = {
   lifestyle: {
     label: 'জীবনযাপন',
     pattern: /\b(lifestyle)\b|জীবনযাপন|জীবনধারা/i,
-    preferStaticSubs: true,
     subs: [
       { id: 'travel', label: 'ভ্রমণ', pattern: /\btravel\b|ভ্রমণ/i },
       { id: 'relationships', label: 'সম্পর্ক', pattern: /relationship(s)?|সম্পর্ক/i },
@@ -136,7 +127,6 @@ export const SECTIONS = {
   video: {
     label: 'ভিডিও',
     pattern: null, // news_type 3 diye filter hoy ([slug].vue)
-    preferStaticSubs: true,
     subs: [
       { id: 'bangladesh', label: 'বাংলাদেশ', pattern: /bangladesh|বাংলাদেশ/i },
       { id: 'bishal-bangla', label: 'বিশাল বাংলা', pattern: /bishal bangla|বিশাল বাংলা/i },
