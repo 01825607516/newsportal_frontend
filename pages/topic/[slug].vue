@@ -79,7 +79,7 @@ useHead(() => ({
         <h1>{{ topicName }}</h1>
         <p v-if="failed === 'notfound'" class="topic-page__message" role="alert">বিষয়টি খুঁজে পাওয়া যায়নি।</p>
         <p v-else-if="failed === 'error'" class="topic-page__message" role="alert">খবর এখন দেখা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
-        <p v-else-if="loading && !stories.length" class="topic-page__message" role="status">খবর লোড হচ্ছে…</p>
+        <p v-else-if="(optionsPending || loading) && !stories.length" class="topic-page__message" role="status"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
         <p v-else-if="!stories.length" class="topic-page__message">এই বিষয়ে কোনো খবর পাওয়া যায়নি।</p>
 
         <template v-else>
@@ -98,7 +98,8 @@ useHead(() => ({
         </template>
 
         <button v-if="stories.length && page < lastPage" class="topic-page__more" type="button" :disabled="loading" @click="loadMore">
-          {{ loading ? 'লোড হচ্ছে…' : 'আরও খবর দেখুন' }}
+          <LoadingSpinner v-if="loading" size="small" label="আরও খবর লোড হচ্ছে" />
+          <template v-else>আরও খবর দেখুন</template>
         </button>
       </section>
       <aside class="topic-page__side"><AdSlot name="rightColumn" /></aside>

@@ -2,7 +2,7 @@
   <div class="lp">
     <h1 class="lp__title">সর্বশেষ</h1>
 
-    <p v-if="pending && !ready" class="lp__msg">খবর লোড হচ্ছে…</p>
+    <p v-if="pending && !ready" class="lp__msg"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
     <p v-else-if="!stories.length" class="lp__msg">এই বিভাগে এখনো কোনো খবর পাওয়া যায়নি।</p>
 
     <template v-else>

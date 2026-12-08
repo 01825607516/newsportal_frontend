@@ -11,7 +11,7 @@
 
       <section class="bc-layout">
         <div class="bc-main">
-          <p v-if="!ready && !error" class="bc-empty">খবর লোড হচ্ছে…</p>
+          <p v-if="!ready && !error" class="bc-empty"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
           <p v-else-if="error && !stories.length" class="bc-empty">খবর লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>
           <div v-if="stories[0]" class="bc-lead-row">
             <article class="bc-lead" v-if="stories[0]">

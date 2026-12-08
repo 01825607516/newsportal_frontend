@@ -34,7 +34,7 @@ useHead(() => ({
   <main class="video-page">
     <NuxtLink to="/" class="video-page__home">প্রথম পাতা</NuxtLink>
 
-    <div v-if="pending" class="video-page__state" role="status">ভিডিও লোড হচ্ছে…</div>
+    <div v-if="pending" class="video-page__state" role="status"><LoadingSpinner label="ভিডিও লোড হচ্ছে" /></div>
     <section v-else-if="!videoId || error || !video" class="video-page__state" role="alert">
       <h1>ভিডিওটি এখন চালানো যাচ্ছে না</h1>
       <p>ভিডিওটি সরানো হয়ে থাকতে পারে। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>

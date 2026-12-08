@@ -68,7 +68,7 @@ useHead(() => ({
     <NuxtLink to="/" class="section-page__home">প্রথম পাতা</NuxtLink>
     <h1>সংরক্ষিত খবর<span v-if="total" class="saved-count"> ({{ bnDigits(total) }})</span></h1>
 
-    <p v-if="!ready || (loading && !stories.length)" class="section-page__message">লোড হচ্ছে…</p>
+    <p v-if="!ready || (loading && !stories.length)" class="section-page__message"><LoadingSpinner label="সংরক্ষিত খবর লোড হচ্ছে" /></p>
     <p v-else-if="failed && !stories.length" class="section-page__message" role="alert">সংরক্ষিত খবর এখন দেখা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
     <p v-else-if="!stories.length" class="section-page__message">আপনি এখনো কোনো খবর সংরক্ষণ করেননি। খবরের পাতায় বুকমার্ক আইকনে ক্লিক করে সংরক্ষণ করুন।</p>
 
@@ -88,7 +88,8 @@ useHead(() => ({
     </div>
 
     <button v-if="stories.length && page < lastPage" class="section-page__more" type="button" :disabled="loading" @click="loadMore">
-      {{ loading ? 'লোড হচ্ছে…' : 'আরও খবর দেখুন' }}
+      <LoadingSpinner v-if="loading" size="small" label="আরও খবর লোড হচ্ছে" />
+      <template v-else>আরও খবর দেখুন</template>
     </button>
   </main>
 </template>
