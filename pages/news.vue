@@ -134,8 +134,10 @@ function sanitizeArticleHtml(html: string): string {
             <h1>{{ article.title }}</h1>
             <p v-if="article.excerpt" class="article-excerpt">{{ article.excerpt }}</p>
             <div class="article-meta">
-              <span v-if="article.reporter" class="article-byline">প্রতিবেদক: <b>{{ article.reporter }}</b></span>
+              <span v-if="article.reporters?.length" class="article-byline">প্রতিবেদক: <template v-for="(reporter, i) in article.reporters" :key="reporter.id"><template v-if="i">, </template><NuxtLink class="article-byline__link" :to="reporterLink(reporter)"><b>{{ reporter.name }}</b></NuxtLink></template></span>
+              <span v-else-if="article.reporter" class="article-byline">প্রতিবেদক: <b>{{ article.reporter }}</b></span>
               <time v-if="article.publishedAt">{{ article.publishedAt }}</time>
+              <SaveButton :news-id="article.id" variant="label" />
             </div>
           </header>
 
@@ -184,6 +186,8 @@ function sanitizeArticleHtml(html: string): string {
 .article-excerpt { margin: 0 0 1.1rem; color: #444; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.7; }
 .article-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.25rem; margin-bottom: 1.4rem; padding: .7rem 0; border-top: 2px solid #111; border-bottom: 1px solid #ddd; color: #666; font-size: .88rem; }
 .article-byline b { color: #111; }
+.article-byline__link { color: inherit; text-decoration: none; }
+.article-byline__link:hover b, .article-byline__link:focus-visible b { color: #d71920; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- ছবি ---- */
 .article-cover { margin: 0 0 1.6rem; }

@@ -23,6 +23,21 @@
           <li v-for="item in menuItems" :key="item.slug"><NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink></li>
         </ul>
         <div class="news-header__actions">
+          <template v-if="readerReady">
+            <NuxtLink v-if="!reader" class="news-header__action news-header__account" :to="loginTo">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="6"/><path d="M5 28c1-6 5-9 11-9s10 3 11 9"/></svg>
+              <span>লগইন</span>
+            </NuxtLink>
+            <template v-else>
+              <NuxtLink class="news-header__action news-header__account" to="/saved">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16a1 1 0 0 1 1 1v23l-9-6-9 6V5a1 1 0 0 1 1-1Z"/></svg>
+                <span>সংরক্ষিত</span>
+              </NuxtLink>
+              <button class="news-header__action news-header__account" type="button" :title="reader.name" @click="onLogout">
+                <span>লগআউট</span>
+              </button>
+            </template>
+          </template>
           <a class="news-header__action news-header__search" href="#" aria-label="খুঁজুন" aria-disabled="true" @click.prevent>
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 7 7"/></svg>
             <span>খুঁজুন</span>
@@ -44,6 +59,13 @@
       <ul class="site-drawer__menu">
         <li><NuxtLink to="/">প্রথম পাতা</NuxtLink></li>
         <li v-for="item in menuItems" :key="item.slug"><NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink></li>
+        <template v-if="readerReady">
+          <li v-if="!reader"><NuxtLink :to="loginTo">লগইন / নতুন অ্যাকাউন্ট</NuxtLink></li>
+          <template v-else>
+            <li><NuxtLink to="/saved">সংরক্ষিত খবর</NuxtLink></li>
+            <li><a href="#" @click.prevent="onLogout">লগআউট ({{ reader.name }})</a></li>
+          </template>
+        </template>
       </ul>
     </nav>
     <div v-if="hasSocials" class="site-drawer__socials">
@@ -96,6 +118,15 @@ if (import.meta.client) {
 }
 
 const drawerOpen = ref(false)
+
+// Reader login state (see composables/useReader.ts)
+const { user: reader, ready: readerReady, logout: readerLogout } = useReader()
+const loginTo = computed(() => (route.path === '/login' ? '/login' : { path: '/login', query: { redirect: route.fullPath } }))
+async function onLogout() {
+  drawerOpen.value = false
+  await readerLogout()
+  if (route.path === '/saved') await navigateTo('/')
+}
 watch(() => route.fullPath, () => { drawerOpen.value = false })
 </script>
 
