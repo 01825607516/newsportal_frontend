@@ -197,15 +197,14 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 .lp__sub a { color: #333; }
 .lp__sub a:hover, .lp__sub a.is-on { color: #d71920; }
 .lp__sub a.is-on { font-weight: 700; }
-.lp--world .lp__title { margin: 0 0 34px; font-size: 50px; line-height: 1.3; }
-.lp--world .lp__sub { gap: 8px 14px; margin: 0 0 40px; color: #0874df; font-size: 20px; line-height: 1.6; }
+.lp--world .lp__sub { color: #0874df; }
 .lp--world .lp__sub a { color: #171717; }
 .lp--world .lp__sub a:hover, .lp--world .lp__sub a.is-on { color: #d71920; }
 .lp--world .lp__sub > span { color: #0874df; }
 .lp__more-heading { margin: 22px 0 0; padding-top: 6px; border-top: 2px solid #555; color: #333; font-size: 12px; }
 .lp__area { display: grid; gap: 10px; }
 .lp__area h3 { padding-bottom: 6px; border-bottom: 2px solid #1a73e8; color: #1a73e8; font-size: 13px; font-weight: 700; }
-.lp__area select { width: 100%; height: 34px; padding: 4px 8px; border: 1px solid #cfd6dd; border-radius: 3px; background: #fff; color: #444; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; }
+.lp__area select { width: 100%; height: 34px; margin: 0; padding: 4px 28px 4px 8px; border: 1px solid #cfd6dd; border-radius: 3px; background: #fff url(/img/dropdown.png) no-repeat 100% 50%; color: #444; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; }
 .lp__area select:disabled { background: #f6f8fa; color: #999; }
 .lp__area button { height: 34px; border: 0; border-radius: 3px; background: #1a73e8; color: #fff; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
 .lp__area button:hover { background: #155ab6; }
@@ -213,7 +212,7 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 .lp__applied button { margin-left: 10px; border: 0; background: none; color: #1a73e8; font: inherit; cursor: pointer; }
 .lp__msg { padding: 28px 0; color: #555; }
 .lp a { color: inherit; text-decoration: none; }
-.lp h1, .lp h2, .lp h3 { margin: 0; }
+.lp h2, .lp h3 { margin: 0; }
 .lp time { display: block; margin-top: 6px; color: #888; font-size: 11px; }
 .lp__tag { margin-right: 4px; color: #d71920; font-weight: 700; }
 

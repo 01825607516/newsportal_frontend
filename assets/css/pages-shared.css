@@ -1,0 +1,5 @@
+/* Home chhara baki page-er jonno shared fix. Body-te class bosle-i kaj kore, tai home-e kono effect nai.
+   Template-er style.css e html ar body duto-tei overflow-x:hidden ache, tai body nijei scroll-container hoye jay
+   ar position:sticky (jemon khobor-er page-er dan-er "সর্বশেষ" sidebar) kaj kore na. html-er overflow-x:hidden thakay
+   horizontal scroll ager moto-i bondho thake. */
+body.page-sticky { overflow: visible; }

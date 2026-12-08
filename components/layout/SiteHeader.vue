@@ -45,10 +45,10 @@
               </button>
             </template>
           </template>
-          <a class="news-header__action news-header__search" href="#" aria-label="খুঁজুন" aria-disabled="true" @click.prevent>
+          <NuxtLink class="news-header__action news-header__search" to="/search" aria-label="খুঁজুন">
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 7 7"/></svg>
             <span>খুঁজুন</span>
-          </a>
+          </NuxtLink>
           <button class="news-header__action news-header__language" type="button">
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c4 4 6 8 6 13s-2 9-6 13c-4-4-6-8-6-13s2-9 6-13Z"/></svg>
             <span>Eng</span>

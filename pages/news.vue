@@ -25,25 +25,52 @@ const { data: response, pending, error, refresh } = useFetch(() => `/api/news/${
 const article = computed(() => response.value?.data)
 const safeDetails = computed(() => sanitizeArticleHtml(article.value?.details || ''))
 const pageTitle = computed(() => article.value?.title || 'সংবাদ')
+const displayPublishedAt = computed(() => String(article.value?.publishedAt || '').replace(/(\b\d{1,2}:\d{2}):\d{2}\b/, '$1'))
 
 
 // ---- শেয়ার (Facebook / WhatsApp / লিংক কপি) ----
 const copied = ref(false)
-const pageUrl = () => (import.meta.client ? window.location.href : '')
+const copyMessage = ref('')
+let copyFeedbackTimer: ReturnType<typeof setTimeout> | undefined
+const pageUrl = () => (import.meta.client ? new URL(route.fullPath, window.location.origin).href : '')
 const shareLinks = computed(() => {
   const url = encodeURIComponent(pageUrl())
   const title = encodeURIComponent(pageTitle.value)
   return [
     { key: 'fb', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
+    { key: 'x', label: 'X', href: `https://x.com/intent/tweet?url=${url}&text=${title}` },
     { key: 'wa', label: 'WhatsApp', href: `https://wa.me/?text=${title}%20${url}` }
   ]
 })
 async function copyLink() {
+  const url = pageUrl()
+  if (!url) return
+
+  let success = false
   try {
-    await navigator.clipboard.writeText(pageUrl())
-    copied.value = true
-    window.setTimeout(() => { copied.value = false }, 2000)
-  } catch { /* clipboard blocked: nothing to do */ }
+    await navigator.clipboard.writeText(url)
+    success = true
+  } catch {
+    const input = document.createElement('textarea')
+    input.value = url
+    input.setAttribute('readonly', '')
+    input.style.position = 'fixed'
+    input.style.opacity = '0'
+    document.body.appendChild(input)
+    try {
+      input.select()
+      success = document.execCommand('copy')
+    } catch { /* show the copy error below */ }
+    input.remove()
+  }
+
+  copied.value = success
+  copyMessage.value = success ? 'লিংক কপি হয়েছে' : 'লিংক কপি করা যায়নি'
+  if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = window.setTimeout(() => {
+    copied.value = false
+    copyMessage.value = ''
+  }, 2400)
 }
 
 // ---- সাইডবারের "সর্বশেষ" (৫টি) আর নিচের "আরও দেখুন" (এই খবরের related) ----
@@ -57,6 +84,7 @@ const relatedStories = computed(() => {
 
 useHead(() => ({
   title: pageTitle.value,
+  bodyAttrs: { class: 'page-sticky' },
   meta: [{ name: 'description', content: article.value?.excerpt || '' }],
   link: [{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;700&display=swap' }]
 }))
@@ -135,6 +163,7 @@ function sanitizeArticleHtml(html: string): string {
 
 <template>
   <div class="public-news-page">
+    <div v-if="copyMessage" class="copy-toast" role="status" aria-live="polite">{{ copyMessage }}</div>
     <main class="article-main">
       <button class="article-back" type="button" @click="goBack">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
@@ -158,11 +187,23 @@ function sanitizeArticleHtml(html: string): string {
             <p class="article-category">{{ article.category }}</p>
             <h1>{{ article.title }}</h1>
             <p v-if="article.excerpt" class="article-excerpt">{{ article.excerpt }}</p>
-            <div class="article-meta">
-              <span v-if="article.reporters?.length" class="article-byline">প্রতিবেদক: <template v-for="(reporter, i) in article.reporters" :key="reporter.id"><template v-if="i">, </template><NuxtLink class="article-byline__link" :to="reporterLink(reporter)"><b>{{ reporter.name }}</b></NuxtLink></template></span>
+            <div v-if="article.reporters?.length || article.reporter" class="article-byline-row">
+              <span v-if="article.reporters?.length" class="article-byline">প্রতিবেদক:
+                <template v-for="(reporter, i) in article.reporters" :key="reporter.id"><template v-if="i">, </template><NuxtLink class="article-byline__link" :to="reporterLink(reporter)"><b>{{ reporter.name }}</b></NuxtLink></template>
+              </span>
               <span v-else-if="article.reporter" class="article-byline">প্রতিবেদক: <b>{{ article.reporter }}</b></span>
-              <time v-if="article.publishedAt">{{ article.publishedAt }}</time>
-              <SaveButton :news-id="article.id" variant="label" />
+            </div>
+            <div class="article-meta">
+              <time v-if="displayPublishedAt">প্রকাশ: {{ displayPublishedAt }}</time>
+              <div class="article-meta__actions" role="group" aria-label="শেয়ার ও সংরক্ষণ">
+                <div class="article-meta__social">
+                  <a v-for="item in shareLinks" :key="item.key" :class="['article-meta__social-link', `article-meta__social-link--${item.key}`]" :href="item.href" :aria-label="`${item.label}-এ শেয়ার করুন`" :title="`${item.label}-এ শেয়ার করুন`" target="_blank" rel="noopener noreferrer">{{ item.key === 'fb' ? 'f' : item.key === 'x' ? '𝕏' : 'WA' }}</a>
+                  <button class="article-meta__social-link article-meta__copy" type="button" :aria-label="copied ? 'লিংক কপি হয়েছে' : 'লিংক কপি করুন'" :title="copied ? 'লিংক কপি হয়েছে' : 'লিংক কপি করুন'" @click="copyLink">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l2-2A5 5 0 0 0 12 3.93l-1.15 1.15M14 11a5 5 0 0 0-7.07 0l-2 2A5 5 0 0 0 12 20.07l1.15-1.15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </div>
+                <SaveButton :news-id="article.id" variant="icon" />
+              </div>
             </div>
           </header>
 
@@ -172,13 +213,6 @@ function sanitizeArticleHtml(html: string): string {
           </figure>
 
           <div v-if="safeDetails" class="article-body" v-html="safeDetails"></div>
-
-          <div v-if="safeDetails" class="article-share" role="group" aria-label="শেয়ার করুন">
-            <span>শেয়ার করুন</span>
-            <a v-for="item in shareLinks" :key="item.key" class="article-back" :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.label }}</a>
-            <button class="article-back" type="button" @click="copyLink">{{ copied ? '✓ কপি হয়েছে' : 'লিংক কপি' }}</button>
-          </div>
-
           <NewsCardGrid title="আরও দেখুন" :stories="relatedStories" :cols="3" />
         </article>
 
@@ -201,6 +235,7 @@ function sanitizeArticleHtml(html: string): string {
 
 <style scoped>
 .public-news-page { min-height: 60vh; background: #fff; color: #1d1d1f; font-family: 'Noto Sans Bengali', sans-serif; }
+.copy-toast { position: fixed; z-index: 40; right: 1rem; bottom: 1rem; padding: .7rem 1rem; border-radius: .5rem; background: #202124; color: #fff; box-shadow: 0 3px 14px #0003; font-size: .95rem; }
 .article-main { width: min(100% - 2rem, 1080px); margin: 1.5rem auto 3rem; }
 .article-back { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; margin: 0 0 1rem; padding: .45rem .8rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #333; font: inherit; font-size: .95rem; cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
 .article-back svg { width: 18px; height: 18px; }
@@ -209,6 +244,20 @@ function sanitizeArticleHtml(html: string): string {
 .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 2.5rem; align-items: start; animation: news-in .6s ease-out both; }
 @keyframes news-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .article { min-width: 0; }
+.article-meta__social-link { display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: #fff; font: 700 1rem/1 Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.article-meta__social-link:hover { filter: brightness(.88); }
+.article-meta__social-link--fb { background: #1877f2; font-size: 1.25rem; }
+.article-meta__social-link--x { background: #111; }
+.article-meta__social-link--wa { background: #25a95a; font-size: .85rem; }
+.article-byline-row { margin: .2rem 0 .55rem; color: #555; font-size: .9rem; }
+.article-byline-row .article-byline b { color: #111; }
+.article-meta { justify-content: space-between; }
+.article-meta__actions, .article-meta__social { display: flex; align-items: center; gap: .45rem; }
+.article-meta__social-link { width: 28px; height: 28px; }
+.article-meta__social-link--wa { font-size: .75rem; }
+.article-meta__copy { background: #777; }
+.article-meta__copy svg { width: 16px; height: 16px; }
+.article-meta__actions :deep(.save-btn--icon) { width: 34px; height: 34px; border-color: #dedede; background: #fff; box-shadow: none; }
 
 /* ---- শিরোনাম অংশ ---- */
 .article-category { display: flex; align-items: center; gap: .6rem; margin: 0 0 .8rem; color: #d71920; font-size: .95rem; font-weight: 700; }
@@ -229,7 +278,8 @@ function sanitizeArticleHtml(html: string): string {
 .article-body { color: #222; font-size: 1.12rem; line-height: 1.95; overflow-wrap: anywhere; }
 .article-body :deep(p) { margin: 0 0 1.25rem; }
 /* প্রথম অক্ষর বড় (ছাপা পত্রিকার মতো). বন্ধ করতে নিচের ৫ লাইন মুছুন */
-.article-body :deep(p:first-of-type)::first-letter { float: left; margin: .08em .12em 0 0; color: #d71920; font-family: 'Noto Serif Bengali', serif; font-size: 3.4em; font-weight: 700; line-height: .85; }
+.article-body > :deep(p:first-of-type) { display: flow-root; }
+.article-body > :deep(p:first-of-type)::first-letter { float: left; margin: .08em .12em 0 0; color: #d71920; font-family: 'Noto Serif Bengali', serif; font-size: 3.4em; font-weight: 700; line-height: .85; }
 .article-body :deep(h2), .article-body :deep(h3), .article-body :deep(h4) { margin: 2rem 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; line-height: 1.45; }
 .article-body :deep(a) { color: #bd3131; text-decoration: underline; text-underline-offset: 3px; }
 .article-body :deep(img) { max-width: 100%; height: auto; }
@@ -253,9 +303,6 @@ function sanitizeArticleHtml(html: string): string {
 .side-list a { color: #111; font-weight: 500; line-height: 1.55; text-decoration: none; }
 .side-list a:hover { color: #bd3131; }
 
-.article-share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 2rem 0 0; padding-top: 1rem; border-top: 1px solid #ddd; }
-.article-share > span { margin-right: .3rem; font-weight: 700; }
-.article-share .article-back { margin: 0; text-decoration: none; }
 .article-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
 .article-state__actions .article-back { margin: 0; text-decoration: none; }
 .article-state { padding: 3rem 1rem; background: #f4f5f7; border-radius: .6rem; text-align: center; }
@@ -267,6 +314,8 @@ function sanitizeArticleHtml(html: string): string {
 @media (max-width: 575px) {
   .article-main { width: min(100% - 1.5rem, 1080px); margin-top: .75rem; }
   .article-body :deep(blockquote) { padding: 1.1rem 1.6rem; font-size: 1.15rem; }
+  .article-meta { align-items: flex-start; }
+  .article-meta__actions { flex-wrap: wrap; justify-content: flex-end; }
 }
 @media (prefers-reduced-motion: reduce) { .article-layout { animation: none; } }
 </style>

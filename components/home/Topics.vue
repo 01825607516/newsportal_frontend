@@ -2,7 +2,9 @@
   <section v-if="topics.length" class="pa-topics" aria-label="আলোচিত বিষয়">
     <strong class="pa-topics__label">আলোচিত বিষয়:</strong>
     <ul ref="topicsRef" class="pa-topics__list">
-      <li v-for="topic in topics" :key="topic"><a href="#" class="pa-topics__chip" aria-disabled="true" @click.prevent>{{ topic }}</a></li>
+      <li v-for="topic in topics" :key="topic.id">
+        <NuxtLink class="pa-topics__chip" :to="topicLink(topic)">{{ topic.name }}</NuxtLink>
+      </li>
     </ul>
     <div class="pa-topics__nav">
       <button type="button" aria-label="আগের বিষয়" @click="scrollTopics(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -18,6 +20,7 @@ defineProps({
 
 const topicsRef = ref(null)
 const scrollTopics = (dir) => topicsRef.value?.scrollBy({ left: dir * 360, behavior: 'smooth' })
+const topicLink = (topic) => `/topic/${encodeURIComponent(topic.name)}`
 </script>
 
 <style>

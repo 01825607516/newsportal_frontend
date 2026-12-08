@@ -25,7 +25,7 @@ export default defineNuxtConfig({
   ],
   vite: { vue: { template: { transformAssetUrls: false } } }, // img/css gulo public/ theke direct serve hobe
   // Home page-er shared style: component-er style-er age load hoy (cascade ager moto thake)
-  css: ['~/assets/css/home-shared.css'],
+  css: ['~/assets/css/home-shared.css', '~/assets/css/pages-shared.css'],
   ssr: false, // template-er jQuery plugin gulo browser-only, tai SPA mode
   app: {
     head: {

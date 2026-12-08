@@ -137,7 +137,7 @@ useHead(() => ({
 .auth-lead { margin: 0 0 1.1rem; color: #555; font-size: .95rem; }
 .auth-form { display: grid; gap: .9rem; }
 .auth-field { display: grid; gap: .3rem; font-size: .92rem; font-weight: 500; }
-.auth-field input { width: 100%; padding: .6rem .7rem; border: 1px solid #cfcfcf; border-radius: 3px; background: #fff; color: #111; font: inherit; font-size: 1rem; }
+.auth-field input { width: 100%; height: auto; margin: 0; padding: .6rem .7rem; border: 1px solid #cfcfcf; border-radius: 3px; background: #fff; color: #111; font: inherit; font-size: 1rem; }
 .auth-field input:focus { border-color: #d71920; outline: 2px solid rgba(215, 25, 32, .18); }
 .auth-field small { color: #777; font-weight: 400; font-size: .8rem; }
 .auth-field em { color: #b9151b; font-style: normal; font-size: .84rem; }

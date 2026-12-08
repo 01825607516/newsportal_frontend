@@ -50,12 +50,23 @@ export const useHomeFeed = () => {
   const selectedStories = computed(() => storiesByStatus(6).slice(0, 6))
   const latestStories = computed(() => stories.value.slice(0, LATEST_LIMIT))
 
-  // আলোচিত বিষয়: backend-er category nam (kono mock/placeholder nei)
+  // আলোচিত বিষয়: header-er trending/breaking story thekei category chip toiri hoy.
   const topics = computed(() => {
-    const names = []
-    const visit = (category) => { names.push(categoryTitle(category)); category.children?.forEach(visit) }
+    const breakingStories = stories.value.filter((story) => Number(story.newsStatus) === 3)
+    const source = (breakingStories.length ? breakingStories : stories.value).slice(0, 20)
+    const categoryRows = []
+    const visit = (category) => { categoryRows.push(category); category.children?.forEach(visit) }
     categories.value.forEach(visit)
-    return [...new Set(names.filter(Boolean))].slice(0, 20)
+    const items = source.map((story) => {
+      const name = String(story.category || '').trim()
+      const id = [story.categoryChild2Id, story.categoryChild1Id, story.categoryId]
+        .map((value) => String(value || ''))
+        .find((value) => /^\d+$/.test(value) && Number(value) > 0)
+        || String(categoryRows.find((category) => categoryTitle(category) === name)?.id || '')
+      return { id, name }
+    }).filter((item) => /^\d+$/.test(item.id) && Number(item.id) > 0 && item.name)
+    const unique = new Map(items.map((item) => [item.id, item]))
+    return [...unique.values()].slice(0, 20)
   })
 
   // ভিডিও: news_type 3 (ভিডিও) khobor gulo. YouTube link backend-e na thakle card click korle kichu khulbe na.

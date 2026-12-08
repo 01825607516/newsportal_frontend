@@ -3,7 +3,7 @@
     <h2 class="pa-videos__title"><span>ভিডিও <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></span></h2>
     <div class="pa-vid-wrap">
       <div ref="videoTrack" class="pa-vid-track" @scroll.passive="onVideoScroll">
-        <a v-for="video in videos" :key="video.id" class="pa-vid-card" :class="{ 'is-disabled': !videoLink(video) }" :href="videoLink(video)" target="_blank" rel="noopener">
+        <a v-for="video in videos" :key="video.id" class="pa-vid-card" :class="{ 'is-disabled': !videoLink(video) }" :href="videoLink(video) || undefined" @click.prevent="openVideo(video)">
           <div class="pa-vid-card__media">
             <img v-backend-image :src="backendImageAtSize(video.image, 400)" :alt="video.title">
             <span class="pa-vid-play" aria-hidden="true"></span>
@@ -31,20 +31,30 @@ const props = defineProps({
 })
 const { backendImageAtSize } = useBackendImage()
 
-// YouTube ID ba backend theke asha video URL click korle notun tab e khulbe.
-// Valid video URL na thakle card disabled thakbe.
-const videoLink = (v) => {
+// Valid YouTube video card nijer site-er player page-e jay.
+const youtubeId = (v) => {
   const raw = String(v.youtubeId || '').trim()
-  if (!raw) return undefined // link na thakle click kaj korbe na (kono search khulbe na)
-  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return `https://www.youtube.com/watch?v=${raw}`
+  if (!raw) return ''
+  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw
 
   try {
     const url = new URL(raw)
-    if (!['https:', 'http:'].includes(url.protocol)) return undefined
-    return url.toString()
+    const host = url.hostname.replace(/^www\./, '').toLowerCase()
+    if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || ''
+    if (!['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host)) return ''
+    const pathId = url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)
+    const id = pathId?.[1] || url.searchParams.get('v') || ''
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : ''
   } catch {
-    return undefined
+    return ''
   }
+}
+const videoLink = (v) => /^\d+$/.test(String(v.id || '')) && youtubeId(v)
+  ? `/video?id=${encodeURIComponent(v.id)}`
+  : undefined
+const openVideo = (video) => {
+  const to = videoLink(video)
+  if (to) void navigateTo(to)
 }
 
 const videoTrack = ref(null)
