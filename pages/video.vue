@@ -85,7 +85,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.video-page { width: min(1120px, calc(100% - 32px)); min-height: 65vh; margin: 0 auto; padding: 26px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.video-page { width: min(1240px, calc(100% - 32px)); min-height: 65vh; margin: 0 auto; padding: 26px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .video-page__home { display: inline-block; margin-bottom: 14px; color: #777; font-size: 13px; text-decoration: none; }
 .video-page__home:hover { color: #bd3131; }
 .video-page__layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: start; }

@@ -107,7 +107,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.topic-page { width: min(1080px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 28px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.topic-page { width: min(1240px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 28px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .topic-page__home { color: #666; font-size: 14px; text-decoration: none; }
 .topic-page__layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; margin-top: 18px; }
 .topic-page__main { min-width: 0; }

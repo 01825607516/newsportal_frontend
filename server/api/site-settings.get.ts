@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    return await cachedServerRequest('site-settings', 300_000, async () => {
+    return await cachedServerRequest('site-settings', 30_000, async () => {
       const result = await $fetch<{ data?: Record<string, any> }>(`${base}/api/v1/site-settings`, {
         headers: { Authorization: `Bearer ${token}` }
       })

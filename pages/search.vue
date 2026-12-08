@@ -291,7 +291,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.search-page { width: min(1180px, calc(100% - 48px)); min-height: 65vh; margin: 0 auto; padding: 38px 0 72px; color: #202124; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.search-page { width: min(1240px, calc(100% - 32px)); min-height: 65vh; margin: 0 auto; padding: 38px 0 72px; color: #202124; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .search-page h1 { position: relative; margin: 0 0 25px; padding-bottom: 13px; font-size: clamp(28px, 3vw, 36px); font-weight: 700; }
 .search-page > h1::after { position: absolute; bottom: 0; left: 0; width: 54px; height: 3px; background: #bd3131; content: ''; }
 .search-form { position: relative; display: flex; width: 100%; min-height: 62px; margin-bottom: 20px; }

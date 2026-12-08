@@ -2,18 +2,38 @@
   <div class="site-header">
     <div class="news-masthead">
       <div class="news-masthead__inner">
-        <a href="/" class="news-masthead__logo" :aria-label="visibleBrandName || 'Home'">
-          <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || brandName" class="news-masthead__logo-img">
-          <template v-else>
-            <span class="news-masthead__sun" aria-hidden="true"></span>
-            <span>{{ visibleBrandName }}</span>
-          </template>
+        <a href="/" class="news-masthead__logo" :class="{ 'news-masthead__logo--image': logoUrl }" :aria-label="visibleBrandName || 'Home'">
+          <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || ''" class="news-masthead__logo-img">
+          <span v-else class="news-masthead__sun" aria-hidden="true"></span>
+          <span class="news-masthead__brand-name">{{ visibleBrandName }}</span>
         </a>
-        <div class="news-masthead__trending">
-          <NuxtLink v-for="story in trendingStories" :key="story.id" class="news-masthead__trend" :to="newsLink(story)">
-            <img v-if="story.image" v-backend-image :src="tickerImage(story.image)" :alt="story.imageCaption">
-            <span>{{ story.title }}</span>
-          </NuxtLink>
+        <div class="news-masthead__details">
+          <div class="news-masthead__date">
+            <time :datetime="gregorianIso">
+              <span>আজ {{ bengaliDate }}</span>
+              <span>{{ gregorianDate }} খ্রিস্টাব্দ</span>
+            </time>
+          </div>
+          <nav v-if="hasSocials" class="news-masthead__socials" aria-label="সামাজিক যোগাযোগমাধ্যম">
+            <a v-if="socials.facebook" class="is-facebook" :href="socials.facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+              <SocialIcon platform="facebook" />
+            </a>
+            <a v-if="socials.twitter" class="is-twitter" :href="socials.twitter" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+              <SocialIcon platform="twitter" />
+            </a>
+            <a v-if="socials.instagram" class="is-instagram" :href="socials.instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+              <SocialIcon platform="instagram" />
+            </a>
+            <a v-if="socials.youtube" class="is-youtube" :href="socials.youtube" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+              <SocialIcon platform="youtube" />
+            </a>
+            <a v-if="socials.linkedin" class="is-linkedin" :href="socials.linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <SocialIcon platform="linkedin" />
+            </a>
+            <a v-if="socials.tiktok" class="is-tiktok" :href="socials.tiktok" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+              <SocialIcon platform="tiktok" />
+            </a>
+          </nav>
         </div>
       </div>
     </div>
@@ -86,41 +106,76 @@
 </template>
 
 <script setup>
-// Shared site header: logo, trending stories and main menu.
+// Shared site header: logo, date, social links and main menu.
 const route = useRoute()
 const isArticlePage = computed(() => route.path === '/news')
-const { brandName, logoUrl, socials, settings: site, refresh: refreshSettings } = useSiteSettings({ immediate: !isArticlePage.value })
+const { brandName, logoUrl, faviconUrl, socials, settings: site, refresh: refreshSettings } = useSiteSettings({ immediate: !isArticlePage.value })
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const visibleBrandName = computed(() => brandName.value || 'Amar News')
-const { stories, categories, refresh: refreshStories } = useNewsFeed({ immediate: !isArticlePage.value })
+useHead(() => ({
+  link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
+}))
+const { categories } = useNewsFeed({ immediate: !isArticlePage.value })
 const menuItems = useMenu(categories) // data/sections.js + backend sub-category (dropdown)
-
-// backend news_status: 3 = breaking. Fall back to the newest stories.
-const trendingStories = computed(() => {
-  const breaking = stories.value.filter((story) => Number(story.newsStatus) === 3)
-  return (breaking.length ? breaking : stories.value).slice(0, 3)
-})
-const tickerImage = (source) => {
-  try {
-    const image = new URL(source)
-    if (image.pathname.includes('/image/')) image.searchParams.set('size', '100')
-    return image.href
-  } catch {
-    return source
+const dateNow = useState('news-masthead-date', () => new Date().toISOString())
+const currentDate = computed(() => new Date(dateNow.value))
+const bengaliDate = computed(() => {
+  const date = currentDate.value
+  const parts = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: 'Asia/Dhaka'
+  }).formatToParts(date)
+  const localDate = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+  const year = Number(localDate.year)
+  const month = Number(localDate.month)
+  const day = Number(localDate.day)
+  const currentYearStart = Date.UTC(year, 3, 14)
+  const localTimestamp = Date.UTC(year, month - 1, day)
+  const startYear = localTimestamp < currentYearStart ? year - 1 : year
+  // Some browsers fall back to Gregorian for the Bengali calendar locale.
+  const isLeapYear = (value) => value % 4 === 0 && (value % 100 !== 0 || value % 400 === 0)
+  const monthNames = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র']
+  const monthLengths = [31, 31, 31, 31, 31, 30, 30, 30, 30, 30, isLeapYear(startYear + 1) ? 31 : 30, 30]
+  let dayOfYear = Math.floor((localTimestamp - Date.UTC(startYear, 3, 14)) / 86_400_000)
+  let monthIndex = 0
+  while (dayOfYear >= monthLengths[monthIndex]) {
+    dayOfYear -= monthLengths[monthIndex]
+    monthIndex += 1
   }
-}
+  const weekday = new Intl.DateTimeFormat('bn-BD', { weekday: 'long', timeZone: 'Asia/Dhaka' }).format(date)
+  const number = new Intl.NumberFormat('bn-BD', { useGrouping: false })
+  return `${weekday}, ${number.format(dayOfYear + 1)} ${monthNames[monthIndex]} ${number.format(startYear - 593)}`
+})
+const gregorianDate = computed(() => new Intl.DateTimeFormat('bn-BD', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Dhaka'
+}).format(currentDate.value))
+const gregorianIso = computed(() => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Dhaka'
+  }).formatToParts(currentDate.value)
+  const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
+  return `${date.year}-${date.month}-${date.day}`
+})
 
 // The homepage feed makes several large backend requests. On an article page,
-// let the article and its cover image load first, then refresh the shared ticker.
+// let the article and its cover image load first, then refresh the shared settings.
 if (import.meta.client) {
+  let dateTimer
   onMounted(() => {
+    dateTimer = window.setInterval(() => { dateNow.value = new Date().toISOString() }, 60_000)
     if (isArticlePage.value) {
-      window.setTimeout(() => {
-        void refreshSettings()
-        void refreshStories()
-      }, 3000)
+      window.setTimeout(() => { void refreshSettings() }, 3000)
     }
   })
+  onBeforeUnmount(() => window.clearInterval(dateTimer))
 }
 
 const drawerOpen = ref(false)
@@ -142,19 +197,29 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
   border-top: 1px solid #eee; border-bottom: 2px solid #c83232; background: #fff;
 }
 .news-masthead { width: 100%; border-bottom: 1px solid #eee; background: #fff; }
-.news-masthead__inner { display: grid; width: var(--pa-w); min-height: 92px; grid-template-columns: 250px minmax(0, 1fr); align-items: center; column-gap: 56px; margin: 0 auto; }
-.news-masthead__logo { position: relative; display: flex; min-height: 78px; align-items: center; justify-content: flex-start; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; font-size: 46px; font-weight: 900; letter-spacing: -2px; line-height: 1; text-decoration: none; white-space: nowrap; }
+.news-masthead__inner { display: flex; width: var(--pa-w); min-height: 92px; align-items: center; justify-content: space-between; gap: 24px; margin: 0 auto; }
+.news-masthead__logo { position: relative; display: flex; min-height: 78px; align-items: center; justify-content: flex-start; gap: 12px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; font-size: 46px; font-weight: 900; letter-spacing: -2px; line-height: 1; text-decoration: none; white-space: nowrap; }
+.news-masthead__logo { flex: 0 0 250px; }
 .news-masthead__sun { position: absolute; top: 2px; left: 51%; width: 56px; height: 56px; transform: translateX(-50%); background: repeating-conic-gradient(#f13a2c 0deg 5deg, transparent 5deg 24deg); -webkit-mask: radial-gradient(circle, transparent 0 14px, #000 15px); mask: radial-gradient(circle, transparent 0 14px, #000 15px); }
 .news-masthead__sun::after { position: absolute; top: 16px; left: 16px; width: 24px; height: 24px; border-radius: 50%; background: #f13a2c; content: ''; }
-.news-masthead__logo > span:last-child { position: relative; z-index: 1; margin-top: 24px; }
-.news-masthead__trending { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; min-width: 0; }
-.news-masthead__trend { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: start; padding: 0; border: 0; background: transparent; color: #222; font: 12px/1.45 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: left; cursor: pointer; }
-.news-masthead__trend img { width: 58px; height: 58px; object-fit: cover; }
-.news-masthead__trend span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.news-masthead__trend span::before { color: #d71920; content: '● '; font-size: 8px; }
+.news-masthead__brand-name { position: relative; z-index: 1; }
+.news-masthead__logo:not(.news-masthead__logo--image) .news-masthead__brand-name { margin-top: 24px; }
+.news-masthead__details { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 32px; }
+.news-masthead__date { color: #555; font: 14px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: right; white-space: nowrap; }
+.news-masthead__date time { display: flex; flex-direction: column; }
+.news-masthead__socials { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+.news-masthead__socials a { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 3px; color: #fff; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
+.news-masthead__socials svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+.news-masthead__socials a:hover { color: #fff; filter: brightness(.9); transform: translateY(-1px); }
+.news-masthead__socials .is-facebook { background: #1877f2; }
+.news-masthead__socials .is-twitter { background: #1da1f2; }
+.news-masthead__socials .is-instagram { background: #e4405f; }
+.news-masthead__socials .is-youtube { background: #f00000; }
+.news-masthead__socials .is-linkedin { background: #0a66c2; }
+.news-masthead__socials .is-tiktok { background: #111; }
 .news-header__bar, .news-header__links, .news-header__actions { display: flex; align-items: stretch; }
 .news-header__bar { width: var(--pa-w); min-height: 58px; justify-content: space-between; margin: 0 auto; padding: 0; }
-.news-header__links { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 22px; margin: 0; padding: 0 14px 0 0; list-style: none; }
+.news-header__links { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 16px; margin: 0; padding: 0 14px 0 0; list-style: none; }
 .news-header__links a, .news-header__action { color: #111; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .news-header__links a, .news-header__action { font-size: 14px; font-weight: 500; line-height: 1.3; text-decoration: none; white-space: nowrap; }
 .news-header__links a { display: flex; height: 100%; align-items: center; }
@@ -165,19 +230,30 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 .news-header__language { min-width: 52px; background: #fbe8e8; }
 .news-header__menu { min-width: 42px; flex-direction: column; gap: 3px; padding: 0 12px; margin: 0; }
 .news-header__menu span { display: block; width: 16px; height: 2px; border-radius: 2px; background: #292929; }
-.news-masthead__logo-img { display: block; width: auto; max-width: 100%; max-height: 48px; object-fit: contain; }
+.news-masthead__logo-img { display: block; width: auto; max-width: 100px; max-height: 48px; flex: 0 0 auto; object-fit: contain; }
 @media (max-width: 1050px) {
   .news-header { margin-top: 0; }
   .news-header__bar { padding: 0 10px; overflow-x: auto; }
   .news-header__links { justify-content: flex-start; gap: 18px; overflow-x: auto; }
   .news-header__dropdown { display: none; }
-  .news-masthead__inner { grid-template-columns: 230px minmax(0, 1fr); gap: 24px; }
-  .news-masthead__trending { display: none; }
+  .news-masthead__inner { gap: 20px; }
+  .news-masthead__logo { flex-basis: 230px; }
+  .news-masthead__details { gap: 18px; }
+  .news-masthead__date { font-size: 12px; }
+  .news-masthead__socials { gap: 4px; }
+  .news-masthead__socials a { width: 32px; height: 32px; }
+}
+@media (max-width: 760px) {
+  .news-masthead__inner { width: calc(100% - 20px); min-height: 0; flex-direction: column; gap: 4px; padding: 6px 0 10px; }
+  .news-masthead__logo { flex: none; min-height: 66px; justify-content: center; font-size: 38px; }
+  .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
+  .news-masthead__details { width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .news-masthead__date { font-size: 10px; line-height: 1.45; text-align: center; white-space: normal; }
+  .news-masthead__socials { gap: 4px; }
+  .news-masthead__socials a { width: 29px; height: 29px; }
+  .news-masthead__socials svg { width: 18px; height: 18px; }
 }
 @media (max-width: 680px) {
-  .news-masthead__inner { width: calc(100% - 20px); grid-template-columns: 1fr; gap: 4px; padding-bottom: 10px; }
-  .news-masthead__logo { min-height: 66px; justify-content: center; font-size: 38px; }
-  .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
   .news-header__bar { min-height: 52px; }
   .news-header__links { gap: 16px; }
   .news-header__links a, .news-header__action { font-size: 13px; }
@@ -194,9 +270,7 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 .has-sub:hover > .news-header__dropdown { opacity: 1; visibility: visible; transform: none; }
 .news-header__dropdown a { display: block !important; height: auto !important; padding: 9px 18px; font-size: 14px; }
 .news-header__dropdown a:hover { background: #f6f6f6; }
-.site-header { --pa-w: min(1370px, calc(100% - 48px)); }
-.news-masthead__trend { text-decoration: none; }
-.news-masthead__trend:hover span { color: #bd3131; }
+.site-header { --pa-w: min(1240px, calc(100% - 32px)); }
 .news-header__links > li > a { position: relative; padding: 0 2px; transition: color .15s ease; }
 .news-header__links > li > a::before { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: #c83232; content: ''; transform: scaleX(0); transform-origin: left; transition: transform .15s ease; }
 .news-header__links > li > a:hover::before, .news-header__links > li > a:focus-visible::before { transform: scaleX(1); }

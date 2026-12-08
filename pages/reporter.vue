@@ -83,7 +83,7 @@ useHead(() => ({
 
 <style scoped>
 /* Same look as pages/section/[slug].vue so the reporter page feels like the other listing pages. */
-.section-page { width: min(1080px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 28px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.section-page { width: min(1240px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 28px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .section-page__home { color: #666; font-size: 14px; text-decoration: none; }
 .section-page h1 { margin: 12px 0 22px; padding-bottom: 10px; border-bottom: 3px solid #bd3131; font-size: 28px; }
 .reporter-label { display: inline-block; margin-right: .5rem; color: #bd3131; font-size: .6em; font-weight: 700; vertical-align: middle; }

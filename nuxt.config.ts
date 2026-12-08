@@ -41,7 +41,6 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: '/css/style.css' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap' },
         { rel: 'stylesheet', href: '/css/bangla.css' },
-        { rel: 'shortcut icon', href: '/img/favicon.ico' },
         { rel: 'apple-touch-icon', href: '/img/apple-touch-icon.png' },
         { rel: 'apple-touch-icon', sizes: '72x72', href: '/img/apple-touch-icon-72x72.png' },
         { rel: 'apple-touch-icon', sizes: '114x114', href: '/img/apple-touch-icon-114x114.png' }

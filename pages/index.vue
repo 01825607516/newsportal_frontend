@@ -46,5 +46,5 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.legacy-page { --pa-w: min(1080px, calc(100% - 32px)); background: #fff; }
+.legacy-page { --pa-w: min(1240px, calc(100% - 32px)); background: #fff; }
 </style>

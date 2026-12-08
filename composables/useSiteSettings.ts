@@ -7,6 +7,8 @@ export type SiteSettings = {
   brand_logo_url?: string | null
   brand_logo_path_url?: string | null
   brand_logo_alt?: string | null
+  favicon_url?: string | null
+  favicon_path_url?: string | null
   header_tagline_bn?: string | null
   header_tagline_en?: string | null
   portal_fb_link?: string | null
@@ -17,6 +19,12 @@ export type SiteSettings = {
   portal_tiktok_link?: string | null
   footer_logo_path_url?: string | null
   footer_tagline_bn?: string | null
+  footer_social_heading?: string | null
+  footer_apps_heading?: string | null
+  footer_google_play_url?: string | null
+  footer_app_store_url?: string | null
+  footer_sites?: Array<{ label: string; url: string }>
+  footer_legal_links?: Array<{ label: string; url: string }>
   registration_no?: string | null
   editor_info_bn?: string | null
   email?: string | null
@@ -76,6 +84,7 @@ export function useSiteSettings(options: { immediate?: boolean } = {}) {
   const loaded = computed(() => Boolean(data.value?.data && Object.keys(data.value.data).length))
   const brandName = computed(() => settings.value.portal_name || settings.value.web_title || '')
   const logoUrl = computed(() => safeUrl(settings.value.brand_logo_url || settings.value.brand_logo_path_url))
+  const faviconUrl = computed(() => safeUrl(settings.value.favicon_url || settings.value.favicon_path_url))
   const socials = computed(() => ({
     facebook: safeUrl(settings.value.portal_fb_link),
     twitter: safeUrl(settings.value.portal_tw_link),
@@ -85,5 +94,5 @@ export function useSiteSettings(options: { immediate?: boolean } = {}) {
     tiktok: safeUrl(settings.value.portal_tiktok_link)
   }))
 
-  return { settings, loaded, pending, error, refresh, brandName, logoUrl, socials }
+  return { settings, loaded, pending, error, refresh, brandName, logoUrl, faviconUrl, socials }
 }
