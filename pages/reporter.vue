@@ -54,7 +54,7 @@ useHead(() => ({
 
     <p v-if="failed === 'notfound'" class="section-page__message" role="alert">এই প্রতিবেদককে খুঁজে পাওয়া যায়নি।</p>
     <p v-else-if="failed === 'error'" class="section-page__message" role="alert">খবর এখন দেখা যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।</p>
-    <p v-else-if="loading && !stories.length" class="section-page__message">খবর লোড হচ্ছে…</p>
+    <p v-else-if="loading && !stories.length" class="section-page__message"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
     <p v-else-if="!stories.length" class="section-page__message">এই প্রতিবেদকের কোনো প্রকাশিত খবর এখনো পাওয়া যায়নি।</p>
 
     <div v-else class="section-page__stories">
@@ -77,7 +77,7 @@ useHead(() => ({
       type="button"
       :disabled="loading"
       @click="loadMore"
-    >{{ loading ? 'লোড হচ্ছে…' : 'আরও খবর দেখুন' }}</button>
+    ><LoadingSpinner v-if="loading" size="small" label="আরও খবর লোড হচ্ছে" /><template v-else>আরও খবর দেখুন</template></button>
   </main>
 </template>
 

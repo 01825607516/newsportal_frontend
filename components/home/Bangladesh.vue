@@ -65,10 +65,15 @@ const areaDivisions = computed(() => areaFromApi.value?.divisions ?? PLACEHOLDER
 const areaDistricts = computed(() => areaFromApi.value?.districts ?? PLACEHOLDER_DISTRICTS)
 const areaUpazilas = computed(() => areaFromApi.value?.upazilas ?? PLACEHOLDER_UPAZILAS)
 
-const homeArea = reactive({ division: '', district: '', upazila: '', query: '' })
+const homeArea = reactive({ division: '', district: '', upazila: '' })
 const homeDistricts = computed(() => areaDistricts.value[homeArea.division] || [])
 const homeUpazilas = computed(() => areaUpazilas.value[homeArea.district] || [])
-const searchBangladesh = () => navigateTo({ path: '/bangladesh', query: { ...homeArea } })
+const searchBangladesh = () => {
+  const query = homeArea.upazila || homeArea.district || homeArea.division
+  return navigateTo(query
+    ? { path: '/search', query: { q: query } }
+    : '/section/bangladesh')
+}
 </script>
 
 <style>

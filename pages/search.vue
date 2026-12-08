@@ -248,9 +248,8 @@ useHead(() => ({
 
     <div class="search-content">
       <section class="search-list" aria-label="অনুসন্ধানের ফলাফল" aria-live="polite">
-        <div v-if="loading && !stories.length" class="search-message" role="status">
-          <span class="search-message__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg></span>
-          <p>খবর খোঁজা হচ্ছে…</p>
+        <div v-if="loading && !stories.length" class="search-message" role="status" aria-label="খবর খোঁজা হচ্ছে">
+          <LoadingSpinner label="খবর খোঁজা হচ্ছে" />
         </div>
         <div v-else-if="failed" class="search-message" role="alert">
           <span class="search-message__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01M10.3 3.9 1.9 18.5A1.7 1.7 0 0 0 3.4 21h17.2a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span>
@@ -282,7 +281,8 @@ useHead(() => ({
         </div>
 
         <button v-if="stories.length && page < lastPage" class="search-more" type="button" :disabled="loadingMore" @click="loadMore">
-          {{ loadingMore ? 'লোড হচ্ছে…' : 'আরও খবর দেখুন' }}
+          <LoadingSpinner v-if="loadingMore" size="small" label="আরও খবর লোড হচ্ছে" />
+          <template v-else>আরও খবর দেখুন</template>
         </button>
       </section>
       <aside class="search-sidebar"><AdSlot name="rightColumn" /></aside>

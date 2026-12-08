@@ -171,7 +171,7 @@ function sanitizeArticleHtml(html: string): string {
         </svg>
         <span>পেছনে ফিরুন</span>
       </button>
-      <div v-if="pending" class="article-state" role="status">সংবাদটি লোড হচ্ছে…</div>
+      <div v-if="pending" class="article-state" role="status"><LoadingSpinner label="সংবাদটি লোড হচ্ছে" /></div>
       <section v-else-if="!newsId" class="article-state" role="alert">এই সংবাদটি খুঁজে পাওয়া যায়নি।</section>
       <section v-else-if="error || !article" class="article-state" role="alert">
         <p>সংবাদটি এখন দেখা যাচ্ছে না। এটি প্রকাশিত কি না যাচাই করুন।</p>

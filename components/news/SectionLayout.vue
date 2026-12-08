@@ -10,7 +10,7 @@
       </template>
     </nav>
 
-    <p v-if="pending && !ready" class="lp__msg">খবর লোড হচ্ছে…</p>
+    <p v-if="pending && !ready" class="lp__msg"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
     <p v-else-if="!props.stories.length" class="lp__msg">এই বিভাগে এখনো কোনো খবর পাওয়া যায়নি।</p>
 
     <template v-else>
@@ -107,7 +107,7 @@
             </NuxtLink>
           </article>
 
-          <button v-if="visibleCount < restStories.length || props.canLoadMore" type="button" class="lp__more" @click="showMore" :disabled="props.loadingMore">{{ props.loadingMore ? 'লোড হচ্ছে…' : 'আরও' }}</button>
+          <button v-if="visibleCount < restStories.length || props.canLoadMore" type="button" class="lp__more" @click="showMore" :disabled="props.loadingMore"><LoadingSpinner v-if="props.loadingMore" size="small" label="আরও খবর লোড হচ্ছে" /><template v-else>আরও</template></button>
         </div>
       </div>
     </template>
