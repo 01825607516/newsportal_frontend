@@ -9,7 +9,6 @@
             <span class="news-masthead__brand-name">{{ visibleBrandName }}</span>
           </template>
         </a>
-        <p v-if="site.header_tagline_bn" class="news-masthead__tagline">{{ site.header_tagline_bn }}</p>
         <div class="news-masthead__details">
           <div class="news-masthead__date">
             <time :datetime="gregorianIso">
@@ -175,7 +174,6 @@ async function onLogout() {
 .news-masthead__sun::after { position: absolute; top: 16px; left: 16px; width: 24px; height: 24px; border-radius: 50%; background: #f13a2c; content: ''; }
 .news-masthead__brand-name { position: relative; z-index: 1; }
 .news-masthead__logo:not(.news-masthead__logo--image) .news-masthead__brand-name { margin-top: 24px; }
-.news-masthead__tagline { margin: 0 auto 0 0; color: #666; font: 14px/1.5 Shurjo, 'Noto Sans Bengali', sans-serif; }
 .news-masthead__details { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 32px; }
 .news-masthead__date { color: #555; font: 14px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: right; white-space: nowrap; }
 .news-masthead__date time { display: flex; flex-direction: column; }
@@ -222,7 +220,6 @@ async function onLogout() {
   .news-masthead__logo { flex: none; min-height: 66px; justify-content: center; font-size: 38px; }
   .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
   .news-masthead__details { width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
-  .news-masthead__tagline { margin: 0; text-align: center; }
   .news-masthead__date { font-size: 10px; line-height: 1.45; text-align: center; white-space: normal; }
   .news-masthead__socials { gap: 10px; }
   .news-masthead__socials a { width: 29px; height: 29px; }
