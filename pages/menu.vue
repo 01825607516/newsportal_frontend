@@ -3,7 +3,10 @@
     <div class="menu-directory__inner">
       <section class="menu-directory__sections" aria-label="বিভাগসমূহ">
         <NuxtLink class="menu-directory__home" to="/">প্রথম পাতা</NuxtLink>
-        <article v-for="item in menuItems" :key="item.slug" class="menu-directory__row">
+        <nav class="menu-directory__top" aria-label="Main categories">
+          <NuxtLink v-for="item in menuTopItems" :key="item.slug" class="menu-directory__top-link" :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
+        </nav>
+        <article v-for="item in menuPageItems" :key="item.slug" class="menu-directory__row">
           <NuxtLink class="menu-directory__category" :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
           <span class="menu-directory__arrow" aria-hidden="true">›</span>
           <nav v-if="item.children.length" class="menu-directory__children" :aria-label="`${item.label} বিভাগ`">
@@ -19,9 +22,15 @@
 
       <aside class="menu-directory__aside">
         <div class="menu-directory__quick-links">
-          <NuxtLink v-if="readerReady && !reader" :to="loginTo">লগইন</NuxtLink>
-          <NuxtLink v-else-if="readerReady" to="/saved">সংরক্ষিত খবর</NuxtLink>
-          <NuxtLink to="/search">খুঁজুন</NuxtLink>
+          <NuxtLink v-if="readerReady && !reader" :to="loginTo" aria-label="লগইন" title="লগইন">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </NuxtLink>
+          <NuxtLink v-else-if="readerReady" to="/saved" aria-label="সংরক্ষিত খবর" title="সংরক্ষিত খবর">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          </NuxtLink>
+          <NuxtLink to="/search" aria-label="খুঁজুন" title="খুঁজুন">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16 16 5 5"/></svg>
+          </NuxtLink>
         </div>
 
         <section v-if="hasSocials" class="menu-directory__aside-section">
@@ -31,6 +40,8 @@
             <a v-if="socials.twitter" :href="socials.twitter" aria-label="X" target="_blank" rel="noopener noreferrer"><SocialIcon platform="twitter" /></a>
             <a v-if="socials.instagram" :href="socials.instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><SocialIcon platform="instagram" /></a>
             <a v-if="socials.youtube" :href="socials.youtube" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><SocialIcon platform="youtube" /></a>
+            <a v-if="socials.linkedin" :href="socials.linkedin" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><SocialIcon platform="linkedin" /></a>
+            <a v-if="socials.tiktok" :href="socials.tiktok" aria-label="TikTok" target="_blank" rel="noopener noreferrer"><SocialIcon platform="tiktok" /></a>
           </div>
         </section>
 
@@ -49,9 +60,12 @@
 <script setup>
 const { categories } = useNewsFeed()
 const menuItems = useMenu(categories)
+const menuTopItems = computed(() => menuItems.value.filter((item) => !item.children.length))
+const menuPageItems = computed(() => menuItems.value.filter((item) => item.children.length > 0))
 const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 const { settings: site, socials } = useSiteSettings()
-const { user: reader, ready: readerReady } = useReader()
+const { user: reader, ready: readerReady, init: initReader } = useReader()
+onMounted(() => { void initReader() })
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const loginTo = computed(() => ({ path: '/login', query: { redirect: '/menu' } }))
 const appLinks = computed(() => [
@@ -65,6 +79,9 @@ useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 
 .menu-directory { --menu-width: min(1240px, calc(100% - 48px)); font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .menu-directory__inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); width: var(--menu-width); margin: 32px auto 0; }
 .menu-directory__sections { min-width: 0; padding-right: 34px; }
+.menu-directory__top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid #ddd; }
+.menu-directory__top-link { color: #111; font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.menu-directory__top-link:hover { color: #c83232; }
 .menu-directory__home, .menu-directory__row { display: grid; grid-template-columns: 76px 18px minmax(0, 1fr); align-items: start; gap: 10px; padding: 14px 0; border-bottom: 1px solid #ddd; color: #111; text-decoration: none; }
 .menu-directory__home { display: block; font-size: 17px; font-weight: 700; }
 .menu-directory__category { color: #111; font-size: 17px; font-weight: 700; text-decoration: none; }
@@ -75,6 +92,9 @@ useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 
 .menu-directory__aside { min-width: 0; padding-left: 28px; border-left: 1px solid #bbb; }
 .menu-directory__quick-links { display: flex; gap: 10px; padding: 0 0 18px; border-bottom: 1px solid #bbb; }
 .menu-directory__quick-links a, .menu-directory__apps a { flex: 1; padding: 8px 10px; border: 1px solid #ddd; border-radius: 3px; color: #333; text-align: center; text-decoration: none; }
+.menu-directory__quick-links a { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; padding: 0; }
+.menu-directory__quick-links a:hover { border-color: #c83232; color: #c83232; }
+.menu-directory__quick-links svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .menu-directory__aside-section { padding: 18px 0; border-bottom: 1px solid #bbb; }
 .menu-directory__aside-section h2 { margin: 0 0 14px; color: #333; font-size: 14px; font-weight: 500; }
 .menu-directory__socials, .menu-directory__apps, .menu-directory__other-sites { display: flex; flex-wrap: wrap; gap: 10px; }

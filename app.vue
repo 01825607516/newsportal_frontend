@@ -1,10 +1,10 @@
 <template>
   <div class="site-shell">
-    <SiteHeader />
-    <AdSlot name="belowMenu" />
+    <SiteHeader v-if="!isMenuPage" />
+    <AdSlot v-if="!isMenuPage" name="belowMenu" />
     <NuxtPage @page:start="pageLoading = true" @page:finish="pageLoading = false" />
-    <AdSlot name="bottomBanner" />
-    <SiteFooter />
+    <AdSlot v-if="!isMenuPage" name="bottomBanner" />
+    <SiteFooter v-if="!isMenuPage" />
     <div v-if="pageLoading" class="page-loading-overlay" role="status" aria-label="পাতা লোড হচ্ছে">
       <LoadingSpinner label="পাতা লোড হচ্ছে" />
     </div>
@@ -12,6 +12,8 @@
 </template>
 
 <script setup>
+const route = useRoute()
+const isMenuPage = computed(() => route.path === '/menu')
 const pageLoading = ref(false)
 </script>
 

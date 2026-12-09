@@ -85,13 +85,19 @@ const homeArea = reactive({ division: '', district: '', upazila: '' })
 const homeDistricts = computed(() => areaDistricts.value[homeArea.division] || [])
 const homeUpazilas = computed(() => areaUpazilas.value[homeArea.district] || [])
 const appliedArea = ref('')
-const filteredStories = computed(() => {
-  if (!appliedArea.value) return []
-  const term = appliedArea.value.toLocaleLowerCase()
+const storiesForArea = (area) => {
+  const term = area.toLocaleLowerCase()
   return props.bdStories.filter((story) => [story.division, story.district, story.upazila, story.title, story.summary]
     .filter(Boolean).join(' ').toLocaleLowerCase().includes(term))
-})
-const searchBangladesh = () => { appliedArea.value = homeArea.upazila || homeArea.district || homeArea.division }
+}
+const filteredStories = computed(() => appliedArea.value ? storiesForArea(appliedArea.value) : [])
+const searchBangladesh = () => {
+  const area = homeArea.upazila || homeArea.district || homeArea.division
+  if (!area) return
+  const match = storiesForArea(area)[0]
+  if (match) return navigateTo(newsLink(match))
+  appliedArea.value = area
+}
 const clearAreaFilter = () => {
   Object.assign(homeArea, { division: '', district: '', upazila: '' })
   appliedArea.value = ''
