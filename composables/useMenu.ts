@@ -6,6 +6,7 @@ type Cat = {
   name?: string
   en_name?: string
   key_name?: string
+  header_visibility?: number | string | boolean
   children?: Cat[]
 }
 
@@ -13,11 +14,15 @@ export type MenuChild = { id: string; label: string; ids: string[]; depth: numbe
 export type MenuItem = { slug: string; label: string; categoryId: string | null; categoryIds: string[]; children: MenuChild[] }
 
 const labelOf = (category: Cat) => category.name || category.title || category.en_name || category.key_name || ''
+const isHeaderVisible = (category: Cat) => category.header_visibility == null || Number(category.header_visibility) === 1
 const collectIds = (category: Cat): string[] => [String(category.id), ...(category.children || []).flatMap(collectIds)]
-const collectChildren = (category: Cat, depth = 1): MenuChild[] => (category.children || []).flatMap((child) => [
-  { id: String(child.id), label: labelOf(child), ids: collectIds(child), depth },
-  ...collectChildren(child, depth + 1)
-]).filter((child) => child.label)
+const collectChildren = (category: Cat, depth = 1): MenuChild[] => (category.children || [])
+  .filter(isHeaderVisible)
+  .flatMap((child) => [
+    { id: String(child.id), label: labelOf(child), ids: collectIds(child), depth },
+    ...collectChildren(child, depth + 1)
+  ])
+  .filter((child) => child.label)
 const slugify = (value: string) => value
   .normalize('NFKD')
   .toLocaleLowerCase()
@@ -39,11 +44,12 @@ const categorySlug = (category: Cat) => {
 // utility links (latest and video) local; their destinations are not categories.
 export function useMenu(categories: Ref<Cat[]>) {
   return computed<MenuItem[]>(() => {
+    const headerCategoryLimit = 11
     const latest: MenuItem = {
       slug: 'latest', label: SECTIONS.latest.label, categoryId: null, categoryIds: [], children: []
     }
     const usedSlugs = new Set(['latest', 'video'])
-    const backendItems = categories.value.map((category): MenuItem | null => {
+    const backendItems = categories.value.filter(isHeaderVisible).map((category): MenuItem | null => {
       const label = labelOf(category)
       const baseSlug = categorySlug(category)
       if (!label || baseSlug === 'latest' || baseSlug === 'video') return null
@@ -56,7 +62,7 @@ export function useMenu(categories: Ref<Cat[]>) {
         categoryIds: collectIds(category),
         children: collectChildren(category)
       }
-    }).filter((item): item is MenuItem => Boolean(item))
+    }).filter((item): item is MenuItem => Boolean(item)).slice(0, headerCategoryLimit)
     const video: MenuItem = {
       slug: 'video', label: SECTIONS.video.label, categoryId: null, categoryIds: [], children: []
     }

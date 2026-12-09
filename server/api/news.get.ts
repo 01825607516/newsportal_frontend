@@ -40,6 +40,8 @@ type Category = {
   id: number | string
   parent_id?: number | string | null
   level?: number | string
+  sort_order?: number | string
+  header_visibility?: number | string | boolean
   title?: string
   name?: string
   en_name?: string
@@ -97,7 +99,8 @@ export default defineEventHandler(async (event) => {
       }), { headers }),
       $fetch<ApiRows<Category>>(tableUrl('categories', {
         per_page: '200',
-        fields: 'id,parent_id,level,title,name,en_name,key_name,keywords,description,image_path,status',
+        order_by: 'sort_order', direction: 'asc',
+        fields: 'id,parent_id,level,sort_order,header_visibility,title,name,en_name,key_name,keywords,description,image_path,status',
         'filter[status]': '1'
       }), { headers })
     ])
