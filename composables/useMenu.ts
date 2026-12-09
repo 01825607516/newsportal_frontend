@@ -9,11 +9,15 @@ type Cat = {
   children?: Cat[]
 }
 
-export type MenuChild = { id: string; label: string; ids: string[] }
+export type MenuChild = { id: string; label: string; ids: string[]; depth: number }
 export type MenuItem = { slug: string; label: string; categoryId: string | null; categoryIds: string[]; children: MenuChild[] }
 
 const labelOf = (category: Cat) => category.name || category.title || category.en_name || category.key_name || ''
 const collectIds = (category: Cat): string[] => [String(category.id), ...(category.children || []).flatMap(collectIds)]
+const collectChildren = (category: Cat, depth = 1): MenuChild[] => (category.children || []).flatMap((child) => [
+  { id: String(child.id), label: labelOf(child), ids: collectIds(child), depth },
+  ...collectChildren(child, depth + 1)
+]).filter((child) => child.label)
 const slugify = (value: string) => value
   .normalize('NFKD')
   .toLocaleLowerCase()
@@ -50,11 +54,7 @@ export function useMenu(categories: Ref<Cat[]>) {
         label,
         categoryId: String(category.id),
         categoryIds: collectIds(category),
-        children: (category.children || []).map((child) => ({
-          id: String(child.id),
-          label: labelOf(child),
-          ids: collectIds(child)
-        })).filter((child) => child.label)
+        children: collectChildren(category)
       }
     }).filter((item): item is MenuItem => Boolean(item))
     const video: MenuItem = {

@@ -43,7 +43,7 @@
     <header class="news-header">
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
-          <li v-for="item in menuItems" :key="item.slug">
+          <li v-for="item in primaryMenuItems" :key="item.slug">
             <NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
           </li>
         </ul>
@@ -91,6 +91,10 @@ useHead(() => ({
 }))
 const { categories } = useNewsFeed({ immediate: !isArticlePage.value })
 const menuItems = useMenu(categories) // data/sections.js + backend sub-category (dropdown)
+const primaryMenuOrder = ['latest', 'bangladesh', 'politics', 'world', 'business', 'opinion', 'sports', 'entertainment', 'jobs', 'lifestyle', 'video']
+const primaryMenuItems = computed(() => menuItems.value
+  .filter((item) => primaryMenuOrder.includes(item.slug))
+  .sort((a, b) => primaryMenuOrder.indexOf(a.slug) - primaryMenuOrder.indexOf(b.slug)))
 const dateNow = useState('news-masthead-date', () => new Date().toISOString())
 const currentDate = computed(() => new Date(dateNow.value))
 const bengaliDate = computed(() => {
@@ -185,7 +189,8 @@ async function onLogout() {
 .news-masthead__socials .is-tiktok { background: #111; }
 .news-header__bar, .news-header__links, .news-header__actions { display: flex; align-items: stretch; }
 .news-header__bar { width: var(--pa-w); min-height: 58px; justify-content: space-between; margin: 0 auto; padding: 0; }
-.news-header__links { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 16px; margin: 0; padding: 0 14px 0 0; list-style: none; }
+.news-header__links { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 16px; margin: 0; padding: 0 14px 0 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
+.news-header__links::-webkit-scrollbar { display: none; }
 .news-header__links a, .news-header__action { color: #111; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
 .news-header__links a, .news-header__action { font-size: 14px; font-weight: 500; line-height: 1.3; text-decoration: none; white-space: nowrap; }
 .news-header__links a { display: flex; height: 100%; align-items: center; }
