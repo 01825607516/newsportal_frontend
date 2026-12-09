@@ -42,13 +42,8 @@
     <header class="news-header">
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
-          <li v-for="item in menuItems" :key="item.slug" :class="{ 'has-sub': item.children.length }">
+          <li v-for="item in menuItems" :key="item.slug">
             <NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
-            <ul v-if="item.children.length" class="news-header__dropdown">
-              <li v-for="child in item.children" :key="child.id">
-                <NuxtLink :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }">{{ child.label }}</NuxtLink>
-              </li>
-            </ul>
           </li>
         </ul>
         <div class="news-header__actions">
@@ -86,16 +81,15 @@
 
 <script setup>
 // Shared site header: logo, date, social links and main menu.
+import { MENU_ITEMS } from '~/data/sections'
 const route = useRoute()
-const isArticlePage = computed(() => route.path === '/news')
 const { logoUrl, faviconUrl, socials, settings: site, brandName } = useSiteSettings()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const visibleBrandName = computed(() => brandName.value || 'আমার নিউজ')
 useHead(() => ({
   link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
 }))
-const { categories } = useNewsFeed({ immediate: !isArticlePage.value })
-const menuItems = useMenu(categories) // data/sections.js + backend sub-category (dropdown)
+const menuItems = MENU_ITEMS
 const dateNow = useState('news-masthead-date', () => new Date().toISOString())
 const currentDate = computed(() => new Date(dateNow.value))
 const bengaliDate = computed(() => {
@@ -241,10 +235,4 @@ async function onLogout() {
 .news-header__links > li > a { position: relative; padding: 0 2px; transition: color .15s ease; }
 .news-header__links > li > a::before { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: #c83232; content: ''; transform: scaleX(0); transform-origin: left; transition: transform .15s ease; }
 .news-header__links > li > a:hover::before, .news-header__links > li > a:focus-visible::before { transform: scaleX(1); }
-.news-header__dropdown { position: absolute; top: 100%; left: 0; z-index: 30; display: none; min-width: 180px; margin: 0; padding: 8px 0; border: 1px solid #ddd; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); list-style: none; }
-.news-header__links > li.has-sub:hover .news-header__dropdown,
-.news-header__links > li.has-sub:focus-within .news-header__dropdown { display: block; }
-.news-header__dropdown li { display: block; }
-.news-header__dropdown a { display: block; height: auto; padding: 8px 12px; color: #333; }
-.news-header__dropdown a:hover { background: #f6f6f6; color: #bd3131; }
 </style>
