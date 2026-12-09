@@ -43,10 +43,10 @@
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
           <li v-for="item in menuItems" :key="item.slug" :class="{ 'has-sub': item.children.length }">
-            <NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
+            <NuxtLink :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
             <ul v-if="item.children.length" class="news-header__dropdown">
               <li v-for="child in item.children" :key="child.id">
-                <NuxtLink :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }">{{ child.label }}</NuxtLink>
+                <NuxtLink :to="{ path: sectionPath(item.slug), query: { sub: child.id } }">{{ child.label }}</NuxtLink>
               </li>
             </ul>
           </li>
@@ -87,7 +87,7 @@
 <script setup>
 // Shared site header: logo, date, social links and main menu.
 const route = useRoute()
-const isArticlePage = computed(() => route.path === '/news')
+const isArticlePage = computed(() => route.path === '/news' || Boolean(route.params.newsSlug || route.params.videoSlug))
 const { logoUrl, faviconUrl, socials, settings: site, brandName } = useSiteSettings()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const visibleBrandName = computed(() => brandName.value || 'আমার নিউজ')
@@ -96,6 +96,7 @@ useHead(() => ({
 }))
 const { categories } = useNewsFeed({ immediate: !isArticlePage.value })
 const menuItems = useMenu(categories) // data/sections.js + backend sub-category (dropdown)
+const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 const dateNow = useState('news-masthead-date', () => new Date().toISOString())
 const currentDate = computed(() => new Date(dateNow.value))
 const bengaliDate = computed(() => {

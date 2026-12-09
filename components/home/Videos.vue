@@ -50,7 +50,7 @@ const youtubeId = (v) => {
   }
 }
 const videoLink = (v) => /^\d+$/.test(String(v.id || '')) && youtubeId(v)
-  ? `/video?id=${encodeURIComponent(v.id)}`
+  ? newsLink(v)
   : undefined
 const openVideo = (video) => {
   const to = videoLink(video)

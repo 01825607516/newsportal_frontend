@@ -1,6 +1,6 @@
 // Menu and section data live here. Header, menu page, and section page use these values.
 // Subcategory links come from the backend; the subs below map seeded key_name values to content filters.
-// To add a menu item, add or update its entry here (URL: /section/<slug>).
+// To add a menu item, add or update its entry here (URL: /<slug>; latest uses /collection/latest).
 
 // Kon page-e koyta khobor dekhabe (ekhane change korlei shob jayga-e change hoy)
 export const LATEST_LIMIT = 5          // "সর্বশেষ" list: home, news page sidebar, tab -- prottek jaygay 5 ta

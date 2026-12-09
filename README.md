@@ -7,7 +7,7 @@ Original Bootstrap 5 HTML template, Nuxt 3 e convert kora. Markup/CSS/JS ekdom o
     npm run generate   # static build
 
 - `public/` – original css, js, img, fonts (unchanged)
-- `pages/` – ekta .vue file = ekta page (`/`, `/<category-slug>`, `/collection/latest`, `/news?id=..`) -- details: `pages/README.md`
+- `pages/` – ekta .vue file = ekta page (`/`, `/<category-slug>`, `/collection/latest`, `/<category-slug>/<news-slug>`, `/video/<category-slug>/<video-slug>`) -- details: `pages/README.md`
 - `data/sections.js` – menu, section pattern, ar koyta khobor dekhabe (5 / 10 / 6) shob ekhane
 - `composables/useLegacyPage.js` – per-page title, body class, font/color css, jQuery scripts load + cleanup
 

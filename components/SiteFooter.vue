@@ -46,7 +46,8 @@
 <script setup>
 // Shared site footer: brand, partner sites, social links, legal line.
 const route = useRoute()
-const { settings: site, loaded, brandName, socials } = useSiteSettings({ immediate: route.path !== '/news' })
+const isArticlePage = computed(() => route.path === '/news' || Boolean(route.params.newsSlug || route.params.videoSlug))
+const { settings: site, loaded, brandName, socials } = useSiteSettings({ immediate: !isArticlePage.value })
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const footerLogoUrl = computed(() => safeUrl(site.value.footer_logo_path_url))
 const builderUrl = computed(() => safeUrl(site.value.footer_builder_url))

@@ -8,8 +8,10 @@
 | `/bangladesh`, `/world`, `/video` ... | `[slug].vue` | মেনুর বিভাগের খবর; layout `components/news/SectionPage.vue`-এ |
 | `/collection/latest` | `collection/latest.vue` | সব বিভাগের সর্বশেষ খবর |
 | `/section/<slug>` | `section/[slug].vue` | পুরোনো বিভাগ URL; নতুন URL-এ redirect করে |
-| `/news?id=123` | `news.vue` | একটি খবরের বিস্তারিত |
-| `/video?id=123` | `video.vue` | একটি ভিডিওর বিস্তারিত |
+| `/<category-slug>/<news-slug>` | `[category]/[newsSlug].vue` | খবরের slug-ভিত্তিক বিস্তারিত |
+| `/news?id=123` | `news.vue` | পুরোনো খবরের URL; এখনও বিস্তারিত দেখায় |
+| `/video/<category-slug>/<video-slug>` | `video/[category]/[videoSlug].vue` | ভিডিওর slug-ভিত্তিক বিস্তারিত |
+| `/video?id=123` | `video.vue` | পুরোনো ভিডিওর URL; এখনও বিস্তারিত দেখায় |
 
 ## সংখ্যা ও মেনু কোথায় বদলাবেন
 

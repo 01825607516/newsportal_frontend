@@ -30,7 +30,7 @@ type NewsCategory = {
 
 import { LATEST_LIMIT, RELATED_LIMIT } from '~/data/sections'
 
-const NEWS_CACHE_KEY = 'news-feed-cache-v1'
+const NEWS_CACHE_KEY = 'news-feed-cache-v2'
 
 export function useNewsFeed(options: { immediate?: boolean } = {}) {
   // Real data only. The last real backend response is cached in the browser so a reload

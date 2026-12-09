@@ -146,7 +146,7 @@ const visibleStories = computed(() => filteredStories.value.slice(0, visibleCoun
 const applyAreaFilter = () => { visibleCount.value = 5 }
 const clearAreaFilter = () => { Object.assign(area, { division: '', district: '', upazila: '', query: '' }); visibleCount.value = 5 }
 const bn = (value) => String(value).replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[digit])
-const openNews = (item) => navigateTo({ path: '/news', query: { id: item.id, title: item.title, summary: item.summary, category: item.category, image: item.image, imageCaption: item.imageCaption, timeLabel: item.timeLabel } })
+const openNews = (item) => navigateTo(newsLink(item))
 
 watch(() => props.categorySlug, () => { visibleCount.value = 5; clearAreaFilter() })
 useHead(() => ({ title: `${category.value.label} সংবাদ${brandName.value ? ' | ' + brandName.value : ''}`, htmlAttrs: { lang: 'bn' } }))

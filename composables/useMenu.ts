@@ -45,8 +45,8 @@ export function useMenu(categories: Ref<Cat[]>) {
     const usedSlugs = new Set(['latest', 'video'])
     const backendItems = categories.value.map((category): MenuItem | null => {
       const label = labelOf(category)
-      if (!label) return null
       const baseSlug = categorySlug(category)
+      if (!label || baseSlug === 'latest' || baseSlug === 'video') return null
       const slug = usedSlugs.has(baseSlug) ? `${baseSlug}-${category.id}` : baseSlug
       usedSlugs.add(slug)
       return {

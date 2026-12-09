@@ -1,5 +1,6 @@
 import { newsImageUrl } from '../utils/image-url'
 import { cachedServerRequest } from '../utils/request-cache'
+import { categorySlugFromNames } from '../../utils/category-slug'
 
 type ApiRows<T> = { data?: T[] }
 
@@ -137,9 +138,17 @@ export default defineEventHandler(async (event) => {
         const cover = images.find((image) => Boolean(Number(image.is_cover))) || images[0]
         const video = images.find((image) => Number(image.media_type) === 2 && image.video_link)
         const slug = infoById.get(id)?.news_slug
+        const categoryIds = Number(row.news_type) === 3
+          ? [row.cat_child_1, row.cat_child_2, row.cat_id]
+          : [row.cat_id]
+        const categoryNames = categoryIds
+          .map((categoryId) => categoryMap.get(String(categoryId)))
+          .filter(Boolean)
+          .flatMap((category) => [category?.key_name, category?.en_name, category?.name, category?.title])
 
         return {
           id,
+          categorySlug: categorySlugFromNames(categoryNames),
           newsStatus: Number(row.news_status),
           categoryId: String(row.cat_id ?? ''),
           categoryChild1Id: String(row.cat_child_1 ?? ''),

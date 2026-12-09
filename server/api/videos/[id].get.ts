@@ -23,13 +23,27 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const base = String(config.newsApiBase || '').replace(/\/+$/, '')
   const token = String(config.newsApiToken || '')
-  const id = getRouterParam(event, 'id')
+  const identifier = String(getRouterParam(event, 'id') || '').trim()
 
   if (!base || !token) throw createError({ statusCode: 503, statusMessage: 'News API is not configured.' })
-  if (!id || !/^\d+$/.test(id)) throw createError({ statusCode: 400, statusMessage: 'A valid video ID is required.' })
+  if (!identifier || identifier.length > 255) throw createError({ statusCode: 400, statusMessage: 'A valid video ID or slug is required.' })
 
   const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' }
   try {
+    let id = identifier
+    if (!/^\d+$/.test(identifier)) {
+      const params = new URLSearchParams({ per_page: '1', fields: 'news_id,news_slug' })
+      params.set('filter[news_slug]', identifier)
+      const matches = await $fetch<{ data?: { news_id?: string | number }[] }>(
+        `${base}/api/v1/tables/news_info?${params.toString()}`,
+        { headers }
+      )
+      id = String(matches.data?.[0]?.news_id || '')
+      if (!/^\d+$/.test(id)) {
+        throw createError({ statusCode: 404, statusMessage: 'Published video was not found.' })
+      }
+    }
+
     const [newsResponse, mediaResponse] = await Promise.all([
       $fetch<{ data?: Record<string, any> }>(`${base}/api/v1/news/${encodeURIComponent(id)}`, { headers }),
       $fetch<{ data?: MediaRow[] }>(`${base}/api/v1/news/${encodeURIComponent(id)}/media`, { headers })

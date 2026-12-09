@@ -4,6 +4,9 @@ type SearchStory = {
   title: string
   summary: string
   category: string
+  categorySlug: string
+  slug: string
+  type: number
   image: string
   imageCaption: string
   publishedAt: string
@@ -53,7 +56,7 @@ const filteredReporters = computed(() => {
     : options.value.reporters
 })
 const selectedReporterName = computed(() => options.value.reporters.find((reporter) => reporter.id === reporterId.value)?.name || '')
-const searchStoryLink = (story: SearchStory) => ({ path: '/news', query: { id: story.id } })
+const searchStoryLink = (story: SearchStory) => newsLink(story)
 
 function queryParams(nextPage = 1) {
   return {

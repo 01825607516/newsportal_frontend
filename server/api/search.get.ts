@@ -1,4 +1,5 @@
 import { newsImageUrl } from '../utils/image-url'
+import { categorySlugFromNames } from '../../utils/category-slug'
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
@@ -33,6 +34,9 @@ export default defineEventHandler(async (event) => {
         title: news.news_headline || '',
         summary: news.news_details_brief || '',
         category: news.sub_sub_category_name || news.sub_category_name || news.category_name || 'News',
+        categorySlug: categorySlugFromNames(Number(news.news_type) === 3
+          ? [news.sub_category_name, news.sub_category_en_name, news.sub_sub_category_name, news.sub_sub_category_en_name, news.category_name, news.category_en_name]
+          : [news.category_name, news.category_en_name]),
         image: news.cover_img_url || newsImageUrl(news.cover_img, base, 500, config.public.imageAd),
         imageCaption: news.cover_caption || news.img_caption || '',
         publishedAt: news.published_at || [news.news_pub_date, news.news_pub_time].filter(Boolean).join(' '),

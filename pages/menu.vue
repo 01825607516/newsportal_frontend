@@ -4,13 +4,13 @@
       <section class="menu-directory__sections" aria-label="বিভাগসমূহ">
         <NuxtLink class="menu-directory__home" to="/">প্রথম পাতা</NuxtLink>
         <article v-for="item in menuItems" :key="item.slug" class="menu-directory__row">
-          <NuxtLink class="menu-directory__category" :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
+          <NuxtLink class="menu-directory__category" :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
           <span class="menu-directory__arrow" aria-hidden="true">›</span>
           <nav v-if="item.children.length" class="menu-directory__children" :aria-label="`${item.label} বিভাগ`">
             <NuxtLink
               v-for="child in item.children"
               :key="child.id"
-              :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }"
+              :to="{ path: sectionPath(item.slug), query: { sub: child.id } }"
               :style="{ marginInlineStart: `${(child.depth - 1) * 14}px` }"
             >{{ child.label }}</NuxtLink>
           </nav>
@@ -49,6 +49,7 @@
 <script setup>
 const { categories } = useNewsFeed()
 const menuItems = useMenu(categories)
+const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 const { settings: site, socials } = useSiteSettings()
 const { user: reader, ready: readerReady } = useReader()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
