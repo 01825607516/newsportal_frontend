@@ -3,7 +3,7 @@
     <div class="menu-directory__inner">
       <section class="menu-directory__sections" aria-label="বিভাগসমূহ">
         <NuxtLink class="menu-directory__home" to="/">প্রথম পাতা</NuxtLink>
-        <nav class="menu-directory__top" aria-label="Main categories">
+        <nav class="menu-directory__top" aria-label="প্রধান বিভাগসমূহ">
           <NuxtLink v-for="item in menuTopItems" :key="item.slug" class="menu-directory__top-link" :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
         </nav>
         <article v-for="item in menuPageItems" :key="item.slug" class="menu-directory__row">
@@ -76,7 +76,7 @@ useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 
 </script>
 
 <style scoped>
-.menu-directory { --menu-width: min(1240px, calc(100% - 48px)); font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.menu-directory { --menu-width: min(1240px, calc(100% - 48px)); font-family: 'Noto Serif Bengali', sans-serif; }
 .menu-directory__inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); width: var(--menu-width); margin: 32px auto 0; }
 .menu-directory__sections { min-width: 0; padding-right: 34px; }
 .menu-directory__top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid #ddd; }

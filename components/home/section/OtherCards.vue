@@ -27,7 +27,7 @@ defineProps({
 .pa-homepage .pa-other-card h4 { margin-top: 7px; font-size: 12px; font-weight: 600; line-height: 1.45; }
 .pa-homepage .pa-other-card ul { margin: 7px 0 10px; padding: 0; list-style: none; }
 .pa-homepage .pa-other-card li { padding: 6px 0; border-top: 1px solid #ddd; font-size: 11px; line-height: 1.45; }
-.pa-homepage .pa-other-card__more { align-self: center; min-width: 42px; margin-top: auto; padding: 4px 10px; border: 0; border-radius: 2px; background: #0878e8; color: #fff; font: 11px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
+.pa-homepage .pa-other-card__more { align-self: center; min-width: 42px; margin-top: auto; padding: 4px 10px; border: 0; border-radius: 2px; background: #0878e8; color: #fff; font: 11px 'Noto Serif Bengali', sans-serif; cursor: pointer; }
 @media (max-width: 860px) {
   .pa-homepage .pa-other-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

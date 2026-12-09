@@ -1,32 +1,31 @@
 <template>
-  <aside v-if="ad" class="ad-slot" :class="`ad-slot--${name}`" aria-label="বিজ্ঞাপন">
-    <div class="ad-slot__box" :style="ad.width ? { maxWidth: ad.width + 'px' } : null">
-      <a v-if="ad.image" :href="ad.link || '#'" target="_blank" rel="noopener sponsored">
-        <img v-backend-image :src="ad.image" :alt="ad.alt || 'বিজ্ঞাপন'" loading="lazy">
+  <aside v-if="ads.length" class="ad-slot" :class="`ad-slot--${name}`" aria-label="বিজ্ঞাপন">
+    <div v-for="ad in ads" :key="ad.id" class="ad-slot__box">
+      <a v-if="ad.link" :href="ad.link" target="_blank" rel="noopener sponsored">
+        <img :src="ad.image" :alt="ad.title" loading="lazy">
       </a>
-      <iframe
-        v-else-if="ad.iframe"
-        :src="ad.iframe"
-        :width="ad.width"
-        :height="ad.height"
-        :style="ad.width && ad.height ? { aspectRatio: ad.width + ' / ' + ad.height } : null"
-        sandbox="allow-scripts allow-popups allow-same-origin"
-        scrolling="no"
-        frameborder="0"
-        title="বিজ্ঞাপন"
-      />
+      <img v-else :src="ad.image" :alt="ad.title" loading="lazy">
     </div>
   </aside>
 </template>
 
 <script setup>
-const props = defineProps({ name: { type: String, required: true } })
-const ads = useAds()
-// Khali hole kichui render hoy na, tai kono faka jayga thake na.
-const ad = computed(() => {
-  const a = ads[props.name]
-  return a && (a.image || a.iframe) ? a : null
+const props = defineProps({
+  name: { type: String, required: true },
+  page: { type: String, default: '' },
+  categoryId: { type: [String, Number], default: '' }
 })
+const { adRequest } = useAds()
+const request = computed(() => adRequest(props.name, props.page, props.categoryId))
+const { data } = useFetch('/api/ads', {
+  key: computed(() => `ads-${props.name}-${request.value?.page || 'none'}-${request.value?.position || 'none'}-${request.value?.category_id || ''}`),
+  query: request,
+  watch: [request],
+  immediate: Boolean(request.value),
+  default: () => ({ data: [] }),
+  server: false
+})
+const ads = computed(() => request.value ? data.value?.data || [] : [])
 </script>
 
 <style scoped>

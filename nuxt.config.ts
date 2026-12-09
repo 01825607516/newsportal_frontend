@@ -39,7 +39,7 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: '/css/bootstrap.min.css' },
         { rel: 'stylesheet', href: '/css/font-icons.css' },
         { rel: 'stylesheet', href: '/css/style.css' },
-        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap' },
+        { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap' },
         { rel: 'stylesheet', href: '/css/bangla.css' },
         { rel: 'apple-touch-icon', href: '/img/apple-touch-icon.png' },
         { rel: 'apple-touch-icon', sizes: '72x72', href: '/img/apple-touch-icon-72x72.png' },

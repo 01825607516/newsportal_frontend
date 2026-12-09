@@ -74,7 +74,7 @@ useHead(() => ({
       </article>
 
       <aside class="video-side">
-        <AdSlot name="rightColumn" />
+        <AdSlot name="rightColumn" page="VID" />
         <section v-if="relatedVideos.length" class="video-related">
           <h2>পরবর্তী ভিডিও</h2>
           <NuxtLink v-for="item in relatedVideos" :key="item.id" class="video-related-card" :to="newsLink(item)">
@@ -88,7 +88,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.video-page { width: min(1240px, calc(100% - 32px)); min-height: 65vh; margin: 0 auto; padding: 26px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.video-page { width: min(1240px, calc(100% - 32px)); min-height: 65vh; margin: 0 auto; padding: 26px 0 60px; color: #171717; font-family: 'Noto Serif Bengali', sans-serif; }
 .video-page__home { display: inline-block; margin-bottom: 14px; color: #777; font-size: 13px; text-decoration: none; }
 .video-page__home:hover { color: #bd3131; }
 .video-page__layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: start; }

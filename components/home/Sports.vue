@@ -66,14 +66,14 @@ const currentTab = computed(() => props.tabs.find((t) => t.key === activeTab.val
 .pa-homepage .pa-sports-block { display: grid; grid-template-columns: minmax(0, 24fr) minmax(0, 76fr); margin-top: 28px; }
 .pa-homepage .pa-tabs { min-width: 0; padding-right: 12px; border-top: 3px solid #999; border-right: 1px solid #d5d5d5; }
 .pa-homepage .pa-tabs__head { display: flex; gap: 6px; border-bottom: 1px solid #d5d5d5; }
-.pa-homepage .pa-tabs__head button { padding: 12px 10px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #111; font: 600 13px/1.3 Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
+.pa-homepage .pa-tabs__head button { padding: 12px 10px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #111; font: 600 13px/1.3 'Noto Serif Bengali', sans-serif; cursor: pointer; }
 .pa-homepage .pa-tabs__head button.is-active { border-bottom-color: #d71920; }
 .pa-homepage .pa-tabs__head button:hover { color: #bd3131; }
 .pa-homepage .pa-tabs__list { margin: 0; padding: 0; list-style: none; }
 .pa-homepage .pa-tabs__list li { display: block; padding: 12px 0 14px; border-bottom: 1px solid #e2e2e2; }
 .pa-homepage .pa-tabs__list li:last-child { border-bottom: 0; }
 .pa-homepage .pa-tabs__num { display: block; margin-bottom: 8px; color: #8a8a8a; font-size: 30px; font-weight: 300; line-height: 1; }
-.pa-homepage .pa-tabs__title { display: block; padding: 0; border: 0; background: transparent; color: #111; font: 500 13px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: left; cursor: pointer; }
+.pa-homepage .pa-tabs__title { display: block; padding: 0; border: 0; background: transparent; color: #111; font: 500 13px/1.55 'Noto Serif Bengali', sans-serif; text-align: left; cursor: pointer; }
 .pa-homepage .pa-tabs__title:hover { color: #bd3131; }
 .pa-homepage .pa-sports { min-width: 0; padding-left: 12px; border-top: 3px solid #999; }
 .pa-homepage .pa-sec-title { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; font-size: 17px; font-weight: 600; }

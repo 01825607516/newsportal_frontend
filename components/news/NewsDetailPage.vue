@@ -236,7 +236,7 @@ function sanitizeArticleHtml(html: string): string {
 </template>
 
 <style scoped>
-.public-news-page { min-height: 60vh; background: #fff; color: #1d1d1f; font-family: 'Noto Sans Bengali', sans-serif; }
+.public-news-page { min-height: 60vh; background: #fff; color: #1d1d1f; font-family: 'Noto Serif Bengali', sans-serif; }
 .copy-toast { position: fixed; z-index: 40; right: 1rem; bottom: 1rem; padding: .7rem 1rem; border-radius: .5rem; background: #202124; color: #fff; box-shadow: 0 3px 14px #0003; font-size: .95rem; }
 .article-main { width: min(100% - 2rem, 1240px); margin: 1.5rem auto 3rem; }
 .article-back { display: inline-flex; min-height: 40px; align-items: center; gap: .5rem; margin: 0 0 1rem; padding: .45rem .8rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #333; font: inherit; font-size: .95rem; cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
@@ -264,8 +264,8 @@ function sanitizeArticleHtml(html: string): string {
 /* ---- শিরোনাম অংশ ---- */
 .article-category { display: flex; align-items: center; gap: .6rem; margin: 0 0 .8rem; color: #d71920; font-size: .95rem; font-weight: 700; }
 .article-category::before { content: ''; width: 28px; height: 4px; background: #d71920; }
-.article-head h1 { margin: 0 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: clamp(1.9rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.35; }
-.article-excerpt { margin: 0 0 1.1rem; color: #444; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.7; }
+.article-head h1 { margin: 0 0 .8rem; font-family: 'Noto Serif Bengali', serif; font-size: clamp(1.9rem, 4.6vw, 3rem); font-weight: 700; line-height: 1.35; }
+.article-excerpt { margin: 0 0 1.1rem; color: #444; font-family: 'Noto Serif Bengali', serif; font-size: clamp(1.1rem, 2.2vw, 1.35rem); line-height: 1.7; }
 .article-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.25rem; margin-bottom: 1.4rem; padding: .7rem 0; border-top: 2px solid #111; border-bottom: 1px solid #ddd; color: #666; font-size: .88rem; }
 .article-byline b { color: #111; }
 .article-byline__link { color: inherit; text-decoration: none; }
@@ -282,12 +282,12 @@ function sanitizeArticleHtml(html: string): string {
 /* প্রথম অক্ষর বড় (ছাপা পত্রিকার মতো). বন্ধ করতে নিচের ৫ লাইন মুছুন */
 .article-body > :deep(p:first-of-type) { display: flow-root; }
 .article-body > :deep(p:first-of-type)::first-letter { float: left; margin: .08em .12em 0 0; color: #d71920; font-family: 'Noto Serif Bengali', serif; font-size: 3.4em; font-weight: 700; line-height: .85; }
-.article-body :deep(h2), .article-body :deep(h3), .article-body :deep(h4) { margin: 2rem 0 .8rem; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; line-height: 1.45; }
+.article-body :deep(h2), .article-body :deep(h3), .article-body :deep(h4) { margin: 2rem 0 .8rem; font-family: 'Noto Serif Bengali', serif; line-height: 1.45; }
 .article-body :deep(a) { color: #bd3131; text-decoration: underline; text-underline-offset: 3px; }
 .article-body :deep(img) { max-width: 100%; height: auto; }
 .article-body :deep(iframe) { width: 100%; aspect-ratio: 16 / 9; min-height: 220px; border: 0; }
 /* উদ্ধৃতি বক্স: ছাপা পত্রিকার "ARE WE ALONE?" বক্সের মতো কোণ-বন্ধনী */
-.article-body :deep(blockquote) { position: relative; margin: 2rem 0; padding: 1.4rem 2rem; color: #111; font-family: 'Noto Serif Bengali', 'Noto Sans Bengali', serif; font-size: 1.35rem; line-height: 1.7; text-align: center; }
+.article-body :deep(blockquote) { position: relative; margin: 2rem 0; padding: 1.4rem 2rem; color: #111; font-family: 'Noto Serif Bengali', serif; font-size: 1.35rem; line-height: 1.7; text-align: center; }
 .article-body :deep(blockquote)::before, .article-body :deep(blockquote)::after { content: ''; position: absolute; width: 22px; height: 100%; top: 0; border: 5px solid #bbb; }
 .article-body :deep(blockquote)::before { left: 0; border-right: 0; }
 .article-body :deep(blockquote)::after { right: 0; border-left: 0; }

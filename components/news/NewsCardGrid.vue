@@ -33,7 +33,7 @@ const { backendImageAtSize } = useBackendImage()
 </script>
 
 <style scoped>
-.news-grid { margin-top: 2.5rem; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.news-grid { margin-top: 2.5rem; font-family: 'Noto Serif Bengali', sans-serif; }
 .news-grid__title { margin: 0 0 1rem; padding-top: .6rem; border-top: 3px solid #999; font-size: 1.1rem; font-weight: 700; }
 .news-grid__list { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1.25rem; }
 .news-card-wrap { position: relative; min-width: 0; }

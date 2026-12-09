@@ -90,7 +90,7 @@ const copyrightLine = computed(() => [site.value.footer_copyright_bn, site.value
 
 <style scoped>
 .pa-footer { --pa-w: min(1240px, calc(100% - 32px)); }
-.pa-footer { margin-top: 64px; border-top: 3px solid #e1e1e1; background: #fff; color: #222; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.pa-footer { margin-top: 64px; border-top: 3px solid #e1e1e1; background: #fff; color: #222; font-family: 'Noto Serif Bengali', sans-serif; }
 .pa-footer__inner { width: var(--pa-w); margin: 0 auto; padding: 52px 0 22px; }
 .pa-footer a { color: inherit; text-decoration: none; }
 .pa-footer__brand { position: relative; display: inline-flex; align-items: center; gap: 9px; margin-bottom: 58px; font-family: Arial, sans-serif; font-size: 24px; }

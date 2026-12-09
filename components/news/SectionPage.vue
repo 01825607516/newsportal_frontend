@@ -146,7 +146,7 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.section-page { width: min(1240px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 22px 0 60px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.section-page { width: min(1240px, calc(100% - 32px)); min-height: 60vh; margin: 0 auto; padding: 22px 0 60px; color: #171717; font-family: 'Noto Serif Bengali', sans-serif; }
 .section-page--world { padding-top: 34px; }
 .section-missing { padding: 60px 0; text-align: center; color: #555; }
 .section-missing a { display: inline-block; margin-top: 10px; padding: 7px 28px; border-radius: 20px; background: #1a73e8; color: #fff; text-decoration: none; }

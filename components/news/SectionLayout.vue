@@ -11,8 +11,18 @@
     </nav>
 
     <p v-if="pending && !ready" class="lp__msg"><LoadingSpinner label="খবর লোড হচ্ছে" /></p>
-    <p v-else-if="!props.stories.length" class="lp__msg">এই বিভাগে এখনো কোনো খবর পাওয়া যায়নি।</p>
-
+    <section v-else-if="!props.stories.length" class="lp__empty" aria-live="polite">
+      <div class="lp__empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M11 8.5h20a3 3 0 0 1 3 3v27H14a5 5 0 0 1-5-5v-22a3 3 0 0 1 2-3Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M14 38.5a5 5 0 0 1-5-5m11-17h9m-9 7h9m-9 7h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M36.5 8.5v9m0 5v.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h2 class="lp__empty-title">এখনো কোনো খবর প্রকাশিত হয়নি</h2>
+      <p class="lp__empty-copy">এই বিভাগে নতুন খবর প্রকাশিত হলে এখানে দেখতে পাবেন। এর মধ্যে সর্বশেষ খবরগুলো দেখে নিতে পারেন।</p>
+      <NuxtLink to="/" class="lp__empty-link">সর্বশেষ খবর দেখুন <span aria-hidden="true">→</span></NuxtLink>
+    </section>
     <template v-else>
       <!-- ===== উপরের অংশ: বড় খবর + কার্ড + ডানে সাইডবার ===== -->
       <div class="lp__top">
@@ -191,7 +201,7 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 </script>
 
 <style scoped>
-.lp { font-family: Shurjo, 'Noto Sans Bengali', sans-serif; color: #111; }
+.lp { font-family: 'Noto Serif Bengali', sans-serif; color: #111; }
 .lp__title { margin: 6px 0 14px; padding: 0; border: 0 !important; color: #d71920; font-size: 22px; font-weight: 700; }
 .lp__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -6px 0 14px; color: #888; font-size: 11px; }
 .lp__sub a { color: #333; }
@@ -204,13 +214,20 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 .lp__more-heading { margin: 22px 0 0; padding-top: 6px; border-top: 2px solid #555; color: #333; font-size: 12px; }
 .lp__area { display: grid; gap: 10px; }
 .lp__area h3 { padding-bottom: 6px; border-bottom: 2px solid #1a73e8; color: #1a73e8; font-size: 13px; font-weight: 700; }
-.lp__area select { width: 100%; height: 34px; margin: 0; padding: 4px 28px 4px 8px; border: 1px solid #cfd6dd; border-radius: 3px; background: #fff url(/img/dropdown.png) no-repeat 100% 50%; color: #444; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; }
+.lp__area select { width: 100%; height: 34px; margin: 0; padding: 4px 28px 4px 8px; border: 1px solid #cfd6dd; border-radius: 3px; background: #fff url(/img/dropdown.png) no-repeat 100% 50%; color: #444; font: 13px 'Noto Serif Bengali', sans-serif; }
 .lp__area select:disabled { background: #f6f8fa; color: #999; }
-.lp__area button { height: 34px; border: 0; border-radius: 3px; background: #1a73e8; color: #fff; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
+.lp__area button { height: 34px; border: 0; border-radius: 3px; background: #1a73e8; color: #fff; font: 13px 'Noto Serif Bengali', sans-serif; cursor: pointer; }
 .lp__area button:hover { background: #155ab6; }
 .lp__applied { margin: 0 0 12px; padding: 8px 12px; background: #e5f2fd; font-size: 13px; }
 .lp__applied button { margin-left: 10px; border: 0; background: none; color: #1a73e8; font: inherit; cursor: pointer; }
 .lp__msg { padding: 28px 0; color: #555; }
+.lp__empty { display: flex; min-height: 290px; margin: 30px 0 42px; padding: 38px 24px; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #eee2e2; border-radius: 8px; background: linear-gradient(145deg, #fff 20%, #fff8f8 100%); text-align: center; }
+.lp__empty-icon { display: grid; width: 64px; height: 64px; margin-bottom: 16px; place-items: center; border-radius: 50%; background: #fdebec; color: #d71920; }
+.lp__empty-icon svg { width: 34px; height: 34px; }
+.lp__empty-title { color: #262626; font-size: 19px; font-weight: 700; }
+.lp__empty-copy { max-width: 440px; margin: 8px 0 20px; color: #686868; font-size: 14px; line-height: 1.8; }
+.lp__empty-link { display: inline-flex; min-height: 40px; padding: 8px 18px; align-items: center; gap: 8px; border-radius: 4px; background: #d71920; color: #fff !important; font-size: 13px; font-weight: 700; transition: background .2s ease; }
+.lp__empty-link:hover { background: #b9151b; }
 .lp a { color: inherit; text-decoration: none; }
 .lp h2, .lp h3 { margin: 0; }
 .lp time { display: block; margin-top: 6px; color: #888; font-size: 11px; }

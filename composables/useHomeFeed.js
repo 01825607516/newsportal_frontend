@@ -50,10 +50,9 @@ export const useHomeFeed = () => {
   const selectedStories = computed(() => storiesByStatus(6).slice(0, 6))
   const latestStories = computed(() => stories.value.slice(0, LATEST_LIMIT))
 
-  // আলোচিত বিষয়: header-er trending/breaking story thekei category chip toiri hoy.
+  // আলোচিত বিষয়: শুধু trending/top news (newsStatus 2) থেকে category chip তৈরি হয়।
   const topics = computed(() => {
-    const breakingStories = stories.value.filter((story) => Number(story.newsStatus) === 3)
-    const source = (breakingStories.length ? breakingStories : stories.value).slice(0, 20)
+    const source = storiesByStatus(2).slice(0, 20)
     const categoryRows = []
     const visit = (category) => { categoryRows.push(category); category.children?.forEach(visit) }
     categories.value.forEach(visit)
@@ -83,7 +82,8 @@ export const useHomeFeed = () => {
   ].filter((tab) => tab.items.length))
 
   // ---- পঠিত / আলোচিত / সুখবর (প্রতিটিতে ৫টি) ----
-  const stripStories = computed(() => stories.value.slice(14, 18))
+  // গোলাপি strip-এ শুধু breaking news (newsStatus 3) দেখানো হয়।
+  const stripStories = computed(() => storiesByStatus(3).slice(0, 4))
 
   // ---- খেলা ----
   const sportsStories = computed(() => inSection('sports'))
