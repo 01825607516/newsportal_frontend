@@ -2,11 +2,14 @@
   <div class="site-header">
     <div class="news-masthead">
       <div class="news-masthead__inner">
-        <a href="/" class="news-masthead__logo" :class="{ 'news-masthead__logo--image': logoUrl }" :aria-label="visibleBrandName || 'Home'">
-          <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || ''" class="news-masthead__logo-img">
-          <span v-else class="news-masthead__sun" aria-hidden="true"></span>
-          <span class="news-masthead__brand-name">{{ visibleBrandName }}</span>
+        <a href="/" class="news-masthead__logo" :class="{ 'news-masthead__logo--image': logoUrl }" aria-label="আমার নিউজ">
+          <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || 'আমার নিউজ'" class="news-masthead__logo-img">
+          <template v-else>
+            <span class="news-masthead__sun" aria-hidden="true"></span>
+            <span class="news-masthead__brand-name">আমার নিউজ</span>
+          </template>
         </a>
+        <p v-if="site.header_tagline_bn" class="news-masthead__tagline">{{ site.header_tagline_bn }}</p>
         <div class="news-masthead__details">
           <div class="news-masthead__date">
             <time :datetime="gregorianIso">
@@ -40,13 +43,8 @@
     <header class="news-header">
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
-          <li v-for="item in menuItems" :key="item.slug" :class="{ 'has-sub': item.children.length }">
+          <li v-for="item in menuItems" :key="item.slug">
             <NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
-            <ul v-if="item.children.length" class="news-header__dropdown">
-              <li v-for="child in item.children" :key="child.id">
-                <NuxtLink :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }">{{ child.label }}</NuxtLink>
-              </li>
-            </ul>
           </li>
         </ul>
         <div class="news-header__actions">
@@ -73,35 +71,12 @@
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c4 4 6 8 6 13s-2 9-6 13c-4-4-6-8-6-13s2-9 6-13Z"/></svg>
             <span>Eng</span>
           </button>
-          <button class="news-header__action news-header__menu" type="button" aria-label="মেনু খুলুন" :aria-expanded="drawerOpen" @click="drawerOpen = !drawerOpen">
+          <NuxtLink class="news-header__action news-header__menu" to="/menu" aria-label="মেনু দেখুন">
             <span></span><span></span><span></span>
-          </button>
+          </NuxtLink>
         </div>
       </nav>
     </header>
-    <div class="site-overlay" :class="{ 'is-open': drawerOpen }" @click="drawerOpen = false"></div>
-    <aside class="site-drawer" :class="{ 'is-open': drawerOpen }" :aria-hidden="!drawerOpen">
-      <button class="site-drawer__close" type="button" aria-label="মেনু বন্ধ করুন" @click="drawerOpen = false">×</button>
-      <nav aria-label="মেনু">
-        <ul class="site-drawer__menu">
-          <li><NuxtLink to="/">প্রথম পাতা</NuxtLink></li>
-          <li v-for="item in menuItems" :key="item.slug"><NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink></li>
-          <template v-if="readerReady">
-            <li v-if="!reader"><NuxtLink :to="loginTo">লগইন / নতুন অ্যাকাউন্ট</NuxtLink></li>
-            <template v-else>
-              <li><NuxtLink to="/saved">সংরক্ষিত খবর</NuxtLink></li>
-              <li><a href="#" @click.prevent="onLogout">লগআউট ({{ reader.name }})</a></li>
-            </template>
-          </template>
-        </ul>
-      </nav>
-      <div v-if="hasSocials" class="site-drawer__socials">
-        <a v-if="socials.facebook" :href="socials.facebook" target="_blank" rel="noopener">Facebook</a>
-        <a v-if="socials.twitter" :href="socials.twitter" target="_blank" rel="noopener">X</a>
-        <a v-if="socials.youtube" :href="socials.youtube" target="_blank" rel="noopener">YouTube</a>
-        <a v-if="socials.instagram" :href="socials.instagram" target="_blank" rel="noopener">Instagram</a>
-      </div>
-    </aside>
   </div>
 </template>
 
@@ -109,9 +84,8 @@
 // Shared site header: logo, date, social links and main menu.
 const route = useRoute()
 const isArticlePage = computed(() => route.path === '/news')
-const { brandName, logoUrl, faviconUrl, socials, settings: site, refresh: refreshSettings } = useSiteSettings({ immediate: !isArticlePage.value })
+const { logoUrl, faviconUrl, socials, settings: site } = useSiteSettings()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
-const visibleBrandName = computed(() => brandName.value || 'Amar News')
 useHead(() => ({
   link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
 }))
@@ -165,30 +139,21 @@ const gregorianIso = computed(() => {
   return `${date.year}-${date.month}-${date.day}`
 })
 
-// The homepage feed makes several large backend requests. On an article page,
-// let the article and its cover image load first, then refresh the shared settings.
 if (import.meta.client) {
   let dateTimer
   onMounted(() => {
     dateTimer = window.setInterval(() => { dateNow.value = new Date().toISOString() }, 60_000)
-    if (isArticlePage.value) {
-      window.setTimeout(() => { void refreshSettings() }, 3000)
-    }
   })
   onBeforeUnmount(() => window.clearInterval(dateTimer))
 }
-
-const drawerOpen = ref(false)
 
 // Reader login state (see composables/useReader.ts)
 const { user: reader, ready: readerReady, logout: readerLogout } = useReader()
 const loginTo = computed(() => (route.path === '/login' ? '/login' : { path: '/login', query: { redirect: route.fullPath } }))
 async function onLogout() {
-  drawerOpen.value = false
   await readerLogout()
   if (route.path === '/saved') await navigateTo('/')
 }
-watch(() => route.fullPath, () => { drawerOpen.value = false })
 </script>
 
 <style scoped>
@@ -204,6 +169,7 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 .news-masthead__sun::after { position: absolute; top: 16px; left: 16px; width: 24px; height: 24px; border-radius: 50%; background: #f13a2c; content: ''; }
 .news-masthead__brand-name { position: relative; z-index: 1; }
 .news-masthead__logo:not(.news-masthead__logo--image) .news-masthead__brand-name { margin-top: 24px; }
+.news-masthead__tagline { margin: 0 auto 0 0; color: #666; font: 14px/1.5 Shurjo, 'Noto Sans Bengali', sans-serif; }
 .news-masthead__details { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 32px; }
 .news-masthead__date { color: #555; font: 14px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: right; white-space: nowrap; }
 .news-masthead__date time { display: flex; flex-direction: column; }
@@ -230,12 +196,11 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 .news-header__language { min-width: 52px; background: #fbe8e8; }
 .news-header__menu { min-width: 42px; flex-direction: column; gap: 3px; padding: 0 12px; margin: 0; }
 .news-header__menu span { display: block; width: 16px; height: 2px; border-radius: 2px; background: #292929; }
-.news-masthead__logo-img { display: block; width: auto; max-width: 100px; max-height: 48px; flex: 0 0 auto; object-fit: contain; }
+.news-masthead__logo-img { display: block; width: auto; max-width: 240px; max-height: 70px; flex: 0 0 auto; object-fit: contain; }
 @media (max-width: 1050px) {
   .news-header { margin-top: 0; }
   .news-header__bar { padding: 0 10px; overflow-x: auto; }
   .news-header__links { justify-content: flex-start; gap: 18px; overflow-x: auto; }
-  .news-header__dropdown { display: none; }
   .news-masthead__inner { gap: 20px; }
   .news-masthead__logo { flex-basis: 230px; }
   .news-masthead__details { gap: 18px; }
@@ -248,6 +213,7 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
   .news-masthead__logo { flex: none; min-height: 66px; justify-content: center; font-size: 38px; }
   .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
   .news-masthead__details { width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
+  .news-masthead__tagline { margin: 0; text-align: center; }
   .news-masthead__date { font-size: 10px; line-height: 1.45; text-align: center; white-space: normal; }
   .news-masthead__socials { gap: 4px; }
   .news-masthead__socials a { width: 29px; height: 29px; }
@@ -265,23 +231,8 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 }
 
 .news-header__links > li { position: relative; display: flex; }
-.has-sub > a::after { margin-left: 4px; color: #999; content: '▾'; font-size: 10px; }
-.news-header__dropdown { position: absolute; top: 100%; left: 0; z-index: 30; min-width: 170px; margin: 0; padding: 6px 0; list-style: none; border: 1px solid #dedede; border-top: 2px solid #bd3131; background: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .12); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s; }
-.has-sub:hover > .news-header__dropdown { opacity: 1; visibility: visible; transform: none; }
-.news-header__dropdown a { display: block !important; height: auto !important; padding: 9px 18px; font-size: 14px; }
-.news-header__dropdown a:hover { background: #f6f6f6; }
 .site-header { --pa-w: min(1240px, calc(100% - 32px)); }
 .news-header__links > li > a { position: relative; padding: 0 2px; transition: color .15s ease; }
 .news-header__links > li > a::before { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: #c83232; content: ''; transform: scaleX(0); transform-origin: left; transition: transform .15s ease; }
 .news-header__links > li > a:hover::before, .news-header__links > li > a:focus-visible::before { transform: scaleX(1); }
-.site-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .5); opacity: 0; visibility: hidden; transition: opacity .25s; }
-.site-overlay.is-open { opacity: 1; visibility: visible; }
-.site-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1001; width: 280px; max-width: 85vw; padding: 56px 24px 24px; overflow-y: auto; background: #fff; box-shadow: -4px 0 20px rgba(0, 0, 0, .2); transform: translateX(100%); visibility: hidden; transition: transform .25s, visibility .25s; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
-.site-drawer.is-open { transform: none; visibility: visible; }
-.site-drawer__close { position: absolute; top: 10px; right: 14px; border: 0; background: transparent; color: #222; font-size: 32px; line-height: 1; cursor: pointer; }
-.site-drawer__menu { margin: 0; padding: 0; list-style: none; }
-.site-drawer__menu a { display: block; padding: 12px 0; border-bottom: 1px solid #eee; color: #111; font-size: 16px; text-decoration: none; }
-.site-drawer__menu a:hover { color: #bd3131; }
-.site-drawer__socials { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
-.site-drawer__socials a { color: #555; font-size: 14px; text-decoration: none; }
 </style>

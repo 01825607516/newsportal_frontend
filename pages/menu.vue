@@ -1,0 +1,95 @@
+<template>
+  <main class="menu-directory">
+    <div class="menu-directory__inner">
+      <section class="menu-directory__sections" aria-label="বিভাগসমূহ">
+        <NuxtLink class="menu-directory__home" to="/">প্রথম পাতা</NuxtLink>
+        <article v-for="item in menuItems" :key="item.slug" class="menu-directory__row">
+          <NuxtLink class="menu-directory__category" :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
+          <span class="menu-directory__arrow" aria-hidden="true">›</span>
+          <nav v-if="item.children.length" class="menu-directory__children" :aria-label="`${item.label} বিভাগ`">
+            <NuxtLink
+              v-for="child in item.children"
+              :key="child.id"
+              :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }"
+            >{{ child.label }}</NuxtLink>
+          </nav>
+        </article>
+      </section>
+
+      <aside class="menu-directory__aside">
+        <div class="menu-directory__quick-links">
+          <NuxtLink v-if="readerReady && !reader" :to="loginTo">লগইন</NuxtLink>
+          <NuxtLink v-else-if="readerReady" to="/saved">সংরক্ষিত খবর</NuxtLink>
+          <NuxtLink to="/search">খুঁজুন</NuxtLink>
+        </div>
+
+        <section v-if="hasSocials" class="menu-directory__aside-section">
+          <h2>{{ site.footer_social_heading || 'অনুসরণ করুন' }}</h2>
+          <div class="menu-directory__socials">
+            <a v-if="socials.facebook" :href="socials.facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><SocialIcon platform="facebook" /></a>
+            <a v-if="socials.twitter" :href="socials.twitter" aria-label="X" target="_blank" rel="noopener noreferrer"><SocialIcon platform="twitter" /></a>
+            <a v-if="socials.instagram" :href="socials.instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><SocialIcon platform="instagram" /></a>
+            <a v-if="socials.youtube" :href="socials.youtube" aria-label="YouTube" target="_blank" rel="noopener noreferrer"><SocialIcon platform="youtube" /></a>
+          </div>
+        </section>
+
+        <section v-if="appLinks.length" class="menu-directory__aside-section">
+          <h2>{{ site.footer_apps_heading || 'মোবাইল অ্যাপ ডাউনলোড করুন' }}</h2>
+          <div class="menu-directory__apps">
+            <a v-for="app in appLinks" :key="app.label" :href="app.url" target="_blank" rel="noopener noreferrer">{{ app.label }}</a>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+</template>
+
+<script setup>
+const { categories } = useNewsFeed()
+const menuItems = useMenu(categories)
+const { settings: site, socials } = useSiteSettings()
+const { user: reader, ready: readerReady } = useReader()
+const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
+const loginTo = computed(() => ({ path: '/login', query: { redirect: '/menu' } }))
+const appLinks = computed(() => [
+  { label: 'Google Play', url: safeUrl(site.value.footer_google_play_url) },
+  { label: 'App Store', url: safeUrl(site.value.footer_app_store_url) }
+].filter((link) => link.url))
+useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 'bn' } })
+</script>
+
+<style scoped>
+.menu-directory { --menu-width: min(1240px, calc(100% - 48px)); font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.menu-directory__inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); width: var(--menu-width); margin: 32px auto 0; }
+.menu-directory__sections { min-width: 0; padding-right: 34px; }
+.menu-directory__home, .menu-directory__row { display: grid; grid-template-columns: 76px 18px minmax(0, 1fr); align-items: start; gap: 10px; padding: 14px 0; border-bottom: 1px solid #ddd; color: #111; text-decoration: none; }
+.menu-directory__home { display: block; font-size: 17px; font-weight: 700; }
+.menu-directory__category { color: #111; font-size: 17px; font-weight: 700; text-decoration: none; }
+.menu-directory__category:hover, .menu-directory__children a:hover, .menu-directory__home:hover { color: #c83232; }
+.menu-directory__arrow { color: #d71920; font: 24px/1 Arial, sans-serif; text-align: center; }
+.menu-directory__children { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 2px; }
+.menu-directory__children a { color: #333; font-size: 14px; text-decoration: none; }
+.menu-directory__aside { min-width: 0; padding-left: 28px; border-left: 1px solid #bbb; }
+.menu-directory__quick-links { display: flex; gap: 10px; padding: 0 0 18px; border-bottom: 1px solid #bbb; }
+.menu-directory__quick-links a, .menu-directory__apps a { flex: 1; padding: 8px 10px; border: 1px solid #ddd; border-radius: 3px; color: #333; text-align: center; text-decoration: none; }
+.menu-directory__aside-section { padding: 18px 0; border-bottom: 1px solid #bbb; }
+.menu-directory__aside-section h2 { margin: 0 0 14px; color: #333; font-size: 14px; font-weight: 500; }
+.menu-directory__socials, .menu-directory__apps, .menu-directory__other-sites { display: flex; flex-wrap: wrap; gap: 10px; }
+.menu-directory__socials a { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ddd; border-radius: 50%; color: #444; }
+.menu-directory__socials svg { width: 18px; height: 18px; }
+.menu-directory__apps a { flex: 0 1 calc(50% - 5px); font-size: 12px; }
+@media (max-width: 820px) {
+  .menu-directory__inner { grid-template-columns: 1fr; }
+  .menu-directory__sections { padding-right: 0; }
+  .menu-directory__aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 28px; padding: 0; border-left: 0; border-top: 1px solid #bbb; }
+  .menu-directory__quick-links { grid-column: 1 / -1; padding-top: 18px; }
+}
+@media (max-width: 520px) {
+  .menu-directory { --menu-width: calc(100% - 32px); }
+  .menu-directory__row { grid-template-columns: 70px 12px minmax(0, 1fr); gap: 8px; }
+  .menu-directory__category { font-size: 15px; }
+  .menu-directory__children { gap: 8px 12px; }
+  .menu-directory__aside { grid-template-columns: 1fr; }
+}
+</style>

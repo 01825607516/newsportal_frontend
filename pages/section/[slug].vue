@@ -37,9 +37,10 @@ const menu = useMenu(categories)
 
 const slug = computed(() => String(route.params.slug))
 const isLatest = computed(() => slug.value === 'latest')
-const isKnown = computed(() => slug.value in SECTIONS)
-const section = computed(() => SECTIONS[slug.value] || SECTIONS.latest)
-const current = computed(() => menu.value.find((item) => item.slug === slug.value) || menu.value[0])
+const emptyMenuItem = { slug: '', label: '', categoryId: null, categoryIds: [], children: [] }
+const current = computed(() => menu.value.find((item) => item.slug === slug.value) || emptyMenuItem)
+const isKnown = computed(() => slug.value === 'latest' || slug.value === 'video' || Boolean(current.value.categoryId))
+const section = computed(() => SECTIONS[slug.value] || { label: current.value.label, pattern: null })
 
 // URL-e ?sub=<id> thakle oi sub-category-r khobor
 const activeSub = computed(() => current.value.children.find((child) => child.id === String(route.query.sub || '')))
@@ -116,8 +117,10 @@ const sectionStories = computed(() => {
     return videos
   }
   const pattern = section.value.pattern
-  let list = pattern ? stories.value.filter((story) => categoryMatches(story, pattern)
-    || (slug.value === 'world' && current.value.children.some((child) => child.pattern && categoryMatches(story, child.pattern)))) : stories.value
+  let list = current.value.categoryId
+    ? stories.value.filter((story) => [story.categoryId, story.categoryChild1Id, story.categoryChild2Id]
+      .some((id) => current.value.categoryIds.includes(String(id))))
+    : pattern ? stories.value.filter((story) => categoryMatches(story, pattern)) : stories.value
   if (extra.value.length) {
     const seen = new Set(list.map((story) => String(story.id)))
     list = [...list, ...extra.value.filter((story) => !seen.has(String(story.id)))]
