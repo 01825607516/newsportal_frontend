@@ -5,8 +5,11 @@
 | ওয়েব ঠিকানা | File | কী দেখায় |
 | --- | --- | --- |
 | `/` | `index.vue` | মূল পাতা (হোম) |
-| `/section/latest`, `/section/bangladesh`, `/section/world` ... | `section/[slug].vue` | মেনুর এক একটি বিভাগের খবর। একটাই file সব বিভাগ চালায় |
+| `/bangladesh`, `/world`, `/video` ... | `[slug].vue` | মেনুর বিভাগের খবর; layout `components/news/SectionPage.vue`-এ |
+| `/collection/latest` | `collection/latest.vue` | সব বিভাগের সর্বশেষ খবর |
+| `/section/<slug>` | `section/[slug].vue` | পুরোনো বিভাগ URL; নতুন URL-এ redirect করে |
 | `/news?id=123` | `news.vue` | একটি খবরের বিস্তারিত |
+| `/video?id=123` | `video.vue` | একটি ভিডিওর বিস্তারিত |
 
 ## সংখ্যা ও মেনু কোথায় বদলাবেন
 

@@ -5,7 +5,7 @@
         <a href="/" class="news-masthead__logo" :class="{ 'news-masthead__logo--image': logoUrl }" :aria-label="visibleBrandName || 'Home'">
           <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || ''" class="news-masthead__logo-img">
           <span v-else class="news-masthead__sun" aria-hidden="true"></span>
-          <span class="news-masthead__brand-name">{{ visibleBrandName }}</span>
+          <span v-if="!logoUrl" class="news-masthead__brand-name">{{ visibleBrandName }}</span>
         </a>
         <div class="news-masthead__details">
           <div class="news-masthead__date">
@@ -41,10 +41,10 @@
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
           <li v-for="item in menuItems" :key="item.slug" :class="{ 'has-sub': item.children.length }">
-            <NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink>
+            <NuxtLink :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
             <ul v-if="item.children.length" class="news-header__dropdown">
               <li v-for="child in item.children" :key="child.id">
-                <NuxtLink :to="{ path: `/section/${item.slug}`, query: { sub: child.id } }">{{ child.label }}</NuxtLink>
+                <NuxtLink :to="{ path: sectionPath(item.slug), query: { sub: child.id } }">{{ child.label }}</NuxtLink>
               </li>
             </ul>
           </li>
@@ -85,7 +85,7 @@
       <nav aria-label="মেনু">
         <ul class="site-drawer__menu">
           <li><NuxtLink to="/">প্রথম পাতা</NuxtLink></li>
-          <li v-for="item in menuItems" :key="item.slug"><NuxtLink :to="`/section/${item.slug}`">{{ item.label }}</NuxtLink></li>
+          <li v-for="item in menuItems" :key="item.slug"><NuxtLink :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink></li>
           <template v-if="readerReady">
             <li v-if="!reader"><NuxtLink :to="loginTo">লগইন / নতুন অ্যাকাউন্ট</NuxtLink></li>
             <template v-else>
@@ -112,6 +112,7 @@ const isArticlePage = computed(() => route.path === '/news')
 const { brandName, logoUrl, faviconUrl, socials, settings: site, refresh: refreshSettings } = useSiteSettings({ immediate: !isArticlePage.value })
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const visibleBrandName = computed(() => brandName.value || 'Amar News')
+const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 useHead(() => ({
   link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
 }))
@@ -207,14 +208,16 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
 .news-masthead__details { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 32px; }
 .news-masthead__date { color: #555; font: 14px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: right; white-space: nowrap; }
 .news-masthead__date time { display: flex; flex-direction: column; }
-.news-masthead__socials { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
-.news-masthead__socials a { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 3px; color: #fff; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
-.news-masthead__socials svg { display: block; width: 22px; height: 22px; fill: currentColor; }
+.news-masthead__socials { display: flex; flex: 0 0 auto; align-items: center; gap: 14px; }
+.news-masthead__socials a { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: #fff; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
+.news-masthead__socials svg { display: block; width: 20px; height: 20px; fill: currentColor; }
 .news-masthead__socials a:hover { color: #fff; filter: brightness(.9); transform: translateY(-1px); }
 .news-masthead__socials .is-facebook { background: #1877f2; }
-.news-masthead__socials .is-twitter { background: #1da1f2; }
-.news-masthead__socials .is-instagram { background: #e4405f; }
-.news-masthead__socials .is-youtube { background: #f00000; }
+.news-masthead__socials .is-twitter { background: #111; }
+.news-masthead__socials .is-instagram { background: radial-gradient(circle at 30% 110%, #ffdb55 0 18%, #ff543e 42%, #c837ab 68%, #405de6 100%); }
+.news-masthead__socials .is-youtube { background: #f00; }
+.news-masthead__socials .is-youtube svg path:first-child { fill: none; }
+.news-masthead__socials .is-youtube svg path:last-child { fill: #fff; }
 .news-masthead__socials .is-linkedin { background: #0a66c2; }
 .news-masthead__socials .is-tiktok { background: #111; }
 .news-header__bar, .news-header__links, .news-header__actions { display: flex; align-items: stretch; }
@@ -240,7 +243,7 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
   .news-masthead__logo { flex-basis: 230px; }
   .news-masthead__details { gap: 18px; }
   .news-masthead__date { font-size: 12px; }
-  .news-masthead__socials { gap: 4px; }
+  .news-masthead__socials { gap: 10px; }
   .news-masthead__socials a { width: 32px; height: 32px; }
 }
 @media (max-width: 760px) {
@@ -249,7 +252,7 @@ watch(() => route.fullPath, () => { drawerOpen.value = false })
   .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
   .news-masthead__details { width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
   .news-masthead__date { font-size: 10px; line-height: 1.45; text-align: center; white-space: normal; }
-  .news-masthead__socials { gap: 4px; }
+  .news-masthead__socials { gap: 10px; }
   .news-masthead__socials a { width: 29px; height: 29px; }
   .news-masthead__socials svg { width: 18px; height: 18px; }
 }

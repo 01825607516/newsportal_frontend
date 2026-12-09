@@ -1,5 +1,5 @@
 // Menu + section (category) er shob hisab ekhane -- header, section page, home feed shobai eta use kore.
-// Notun menu add korte: ekta line joda dao (slug = URL: /section/<slug>).
+// Notun menu add korte: ekta line joda dao (category URL = /<slug>, latest = /collection/latest).
 
 // Kon page-e koyta khobor dekhabe (ekhane change korlei shob jayga-e change hoy)
 export const LATEST_LIMIT = 5          // "সর্বশেষ" list: home, news page sidebar, tab -- prottek jaygay 5 ta

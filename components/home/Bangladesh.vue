@@ -72,7 +72,7 @@ const searchBangladesh = () => {
   const query = homeArea.upazila || homeArea.district || homeArea.division
   return navigateTo(query
     ? { path: '/search', query: { q: query } }
-    : '/section/bangladesh')
+    : '/bangladesh')
 }
 </script>
 

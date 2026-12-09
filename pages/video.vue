@@ -18,20 +18,23 @@ const relatedVideos = computed(() => stories.value
   .slice(0, LATEST_LIMIT))
 
 useHead(() => ({
-  title: `${video.value?.title || 'ভিডিও'}${brandName.value ? ` | ${brandName.value}` : ''}`,
+  title: videoId.value ? `${video.value?.title || 'ভিডিও'}${brandName.value ? ` | ${brandName.value}` : ''}` : undefined,
   meta: [
-    { name: 'description', content: description.value },
-    { property: 'og:type', content: 'video.other' },
-    { property: 'og:title', content: video.value?.title || 'ভিডিও' },
-    { property: 'og:description', content: description.value },
-    { property: 'og:image', content: video.value?.image || '' }
+    ...(videoId.value ? [
+      { name: 'description', content: description.value },
+      { property: 'og:type', content: 'video.other' },
+      { property: 'og:title', content: video.value?.title || 'ভিডিও' },
+      { property: 'og:description', content: description.value },
+      { property: 'og:image', content: video.value?.image || '' }
+    ] : [])
   ],
   htmlAttrs: { lang: 'bn' }
 }))
 </script>
 
 <template>
-  <main class="video-page">
+  <SectionPage v-if="!videoId" slug="video" />
+  <main v-else class="video-page">
     <NuxtLink to="/" class="video-page__home">প্রথম পাতা</NuxtLink>
 
     <div v-if="pending" class="video-page__state" role="status"><LoadingSpinner label="ভিডিও লোড হচ্ছে" /></div>
