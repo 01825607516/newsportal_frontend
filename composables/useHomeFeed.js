@@ -155,7 +155,7 @@ export const useHomeFeed = () => {
     topStories, leadStories, selectedStories, latestStories,
     topics, videos, tabs, stripStories,
     sportsLead, sportsPair, sportsSide,
-    bdLead, bdMid, bdRight,
+    bdLead, bdMid, bdRight, bdStories,
     worldLead, worldCards,
     extraSections
   }

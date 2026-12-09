@@ -17,7 +17,22 @@
       </select>
       <button type="submit"><span aria-hidden="true">⌕</span> খুঁজুন</button>
     </form>
-    <div class="pa-bd__grid">
+    <div v-if="appliedArea" class="pa-area-results" aria-live="polite">
+      <p class="pa-area-filter__result">
+        {{ appliedArea }}-এর খবর
+        <button type="button" @click="clearAreaFilter">সব খবর দেখুন</button>
+      </p>
+      <p v-if="!filteredStories.length" class="pa-area-filter__empty">এই এলাকায় কোনো খবর পাওয়া যায়নি।</p>
+      <article v-for="story in filteredStories" :key="story.id" class="pa-area-results__item">
+        <NuxtLink v-if="story.image" class="pa-area-results__image" :to="newsLink(story)">
+          <img v-backend-image :src="backendImageAtSize(story.image, 300)" :alt="story.title">
+        </NuxtLink>
+        <h3><NuxtLink class="story-link pa-story-title" :to="newsLink(story)">{{ story.title }}</NuxtLink></h3>
+        <p>{{ story.summary }}</p>
+        <time>{{ story.timeLabel }}</time>
+      </article>
+    </div>
+    <div v-else class="pa-bd__grid">
       <article class="pa-bd__lead">
         <NuxtLink class="story-link pa-img-btn" :to="newsLink(bdLead)"><img v-backend-image :src="backendImageAtSize(bdLead.image, 1000)" :alt="bdLead.title"></NuxtLink>
         <h3><NuxtLink class="story-link pa-story-title" :to="newsLink(bdLead)"><em v-if="bdLead.tag" class="pa-tag">{{ bdLead.tag }} <i>•</i> </em>{{ bdLead.title }}</NuxtLink></h3>
@@ -50,10 +65,11 @@
 <script setup>
 import { PLACEHOLDER_DIVISIONS, PLACEHOLDER_DISTRICTS, PLACEHOLDER_UPAZILAS } from '~/data/areas'
 
-defineProps({
+const props = defineProps({
   bdLead: { type: Object, required: true },
   bdMid: { type: Array, default: () => [] },
-  bdRight: { type: Array, default: () => [] }
+  bdRight: { type: Array, default: () => [] },
+  bdStories: { type: Array, default: () => [] }
 })
 const { backendImageAtSize } = useBackendImage()
 
@@ -68,11 +84,17 @@ const areaUpazilas = computed(() => areaFromApi.value?.upazilas ?? PLACEHOLDER_U
 const homeArea = reactive({ division: '', district: '', upazila: '' })
 const homeDistricts = computed(() => areaDistricts.value[homeArea.division] || [])
 const homeUpazilas = computed(() => areaUpazilas.value[homeArea.district] || [])
-const searchBangladesh = () => {
-  const query = homeArea.upazila || homeArea.district || homeArea.division
-  return navigateTo(query
-    ? { path: '/search', query: { q: query } }
-    : '/bangladesh')
+const appliedArea = ref('')
+const filteredStories = computed(() => {
+  if (!appliedArea.value) return []
+  const term = appliedArea.value.toLocaleLowerCase()
+  return props.bdStories.filter((story) => [story.division, story.district, story.upazila, story.title, story.summary]
+    .filter(Boolean).join(' ').toLocaleLowerCase().includes(term))
+})
+const searchBangladesh = () => { appliedArea.value = homeArea.upazila || homeArea.district || homeArea.division }
+const clearAreaFilter = () => {
+  Object.assign(homeArea, { division: '', district: '', upazila: '' })
+  appliedArea.value = ''
 }
 </script>
 
@@ -84,6 +106,15 @@ const searchBangladesh = () => {
 .pa-homepage .pa-area-filter select { width: 100%; min-width: 0; height: 40px; padding: 7px 10px; border: 1px solid #cad2d9; border-radius: 3px; background: #fff; color: #444; font: 14px Shurjo, 'Noto Sans Bengali', sans-serif; }
 .pa-homepage .pa-area-filter select:disabled { color: #999; background: #f6f8fa; }
 .pa-homepage .pa-area-filter button { height: 40px; padding: 0 18px; border: 0; border-radius: 3px; background: #0d4ca1; color: #fff; font: 15px Shurjo, 'Noto Sans Bengali', sans-serif; white-space: nowrap; cursor: pointer; }
+.pa-homepage .pa-area-filter__result { margin: 12px 0; color: #444; }
+.pa-homepage .pa-area-filter__result button { margin-left: 10px; padding: 0; border: 0; background: none; color: #0d4ca1; font: inherit; cursor: pointer; }
+.pa-homepage .pa-area-filter__empty { padding: 18px; background: #f7f7f7; color: #666; }
+.pa-homepage .pa-area-results__item { min-height: 110px; padding: 14px 0; border-top: 1px solid #ddd; }
+.pa-homepage .pa-area-results__image { float: right; width: 180px; max-width: 35%; margin: 0 0 8px 14px; }
+.pa-homepage .pa-area-results__image img { display: block; width: 100%; height: auto; }
+.pa-homepage .pa-area-results__item h3 { margin: 0; font-size: 18px; }
+.pa-homepage .pa-area-results__item p { margin: 6px 0; }
+.pa-homepage .pa-area-results__item time { color: #888; font-size: 12px; }
 .pa-homepage .pa-bd__grid { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 38fr) minmax(0, 25fr); margin-top: 16px; }
 .pa-homepage .pa-bd__grid > * { min-width: 0; padding: 0 14px; }
 .pa-homepage .pa-bd__grid > *:first-child { padding-left: 0; }

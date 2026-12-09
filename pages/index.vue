@@ -12,7 +12,7 @@
         <HomeVideos :videos="videos" />
         <HomeStrip :strip-stories="stripStories" />
         <HomeSports :tabs="tabs" :sports-lead="sportsLead" :sports-pair="sportsPair" :sports-side="sportsSide" />
-        <HomeBangladesh :bd-lead="bdLead" :bd-mid="bdMid" :bd-right="bdRight" />
+        <HomeBangladesh :bd-lead="bdLead" :bd-mid="bdMid" :bd-right="bdRight" :bd-stories="bdStories" />
         <HomeWorld :world-lead="worldLead" :world-cards="worldCards" />
         <HomeExtraSection v-for="sec in extraSections" :key="sec.id" :sec="sec" />
       </section>
@@ -28,7 +28,7 @@ const {
   topStories, leadStories, selectedStories, latestStories,
   topics, videos, tabs, stripStories,
   sportsLead, sportsPair, sportsSide,
-  bdLead, bdMid, bdRight,
+  bdLead, bdMid, bdRight, bdStories,
   worldLead, worldCards,
   extraSections
 } = useHomeFeed()
