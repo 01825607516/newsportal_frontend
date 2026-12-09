@@ -57,8 +57,7 @@
 
 <script setup>
 // Shared site footer: brand, partner sites, social links, legal line.
-const route = useRoute()
-const { settings: site, loaded, brandName, socials } = useSiteSettings({ immediate: route.path !== '/news' })
+const { settings: site, loaded, brandName, socials } = useSiteSettings()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
 const googlePlayUrl = computed(() => safeUrl(site.value.footer_google_play_url))
 const appStoreUrl = computed(() => safeUrl(site.value.footer_app_store_url))
