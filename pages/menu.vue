@@ -1,5 +1,11 @@
 <template>
   <main class="menu-directory">
+    <div class="menu-directory__topbar">
+      <SiteBrand />
+      <button class="menu-directory__close" type="button" aria-label="মেনু বন্ধ করুন" title="মেনু বন্ধ করুন" @click="goBack">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m7 7 18 18M25 7 7 25" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+      </button>
+    </div>
     <div class="menu-directory__inner">
       <section class="menu-directory__sections" aria-label="বিভাগসমূহ">
         <NuxtLink class="menu-directory__home" to="/">প্রথম পাতা</NuxtLink>
@@ -58,12 +64,18 @@
 </template>
 
 <script setup>
+const router = useRouter()
 const { categories } = useNewsFeed()
 const menuItems = useMenu(categories)
 const menuTopItems = computed(() => menuItems.value.filter((item) => !item.children.length))
 const menuPageItems = computed(() => menuItems.value.filter((item) => item.children.length > 0))
 const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 const { settings: site, socials } = useSiteSettings()
+function goBack() {
+  const previousRoute = router.options.history.state.back
+  if (typeof previousRoute === 'string' && previousRoute.startsWith('/')) router.back()
+  else navigateTo('/')
+}
 const { user: reader, ready: readerReady, init: initReader } = useReader()
 onMounted(() => { void initReader() })
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
@@ -72,11 +84,16 @@ const appLinks = computed(() => [
   { label: 'Google Play', url: safeUrl(site.value.footer_google_play_url) },
   { label: 'App Store', url: safeUrl(site.value.footer_app_store_url) }
 ].filter((link) => link.url))
-useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 'bn' } })
+useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 'bn' }, bodyAttrs: { class: 'page-sticky' } })
 </script>
 
 <style scoped>
 .menu-directory { --menu-width: min(1240px, calc(100% - 48px)); font-family: 'Noto Serif Bengali', sans-serif; }
+.menu-directory__topbar { position: sticky; top: 0; z-index: 1000; display: flex; width: 100%; min-height: 92px; align-items: center; justify-content: space-between; gap: 20px; margin: 0 auto; padding-inline: max(24px, calc((100% - 1240px) / 2)); border-bottom: 1px solid #eee; background: #fff; }
+.menu-directory__close { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #171717; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.menu-directory__close:hover { background: #f1f1f1; color: #bd3131; }
+.menu-directory__close:focus-visible { outline: 3px solid rgb(189 49 49 / 30%); outline-offset: 2px; }
+.menu-directory__close svg { display: block; width: 32px; height: 32px; }
 .menu-directory__inner { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); width: var(--menu-width); margin: 32px auto 0; }
 .menu-directory__sections { min-width: 0; padding-right: 34px; }
 .menu-directory__top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 0; border-bottom: 1px solid #ddd; }
@@ -109,6 +126,13 @@ useHead({ title: 'মেনু | আমার নিউজ', htmlAttrs: { lang: 
 }
 @media (max-width: 520px) {
   .menu-directory { --menu-width: calc(100% - 32px); }
+  .menu-directory__topbar { min-height: 76px; gap: 8px; padding-inline: 16px; }
+  .menu-directory__topbar :deep(.news-masthead__logo) { min-height: 64px; flex: 0 1 200px; justify-content: flex-start; font-size: 32px; }
+  .menu-directory__topbar :deep(.news-masthead__logo-img) { max-width: 170px; max-height: 56px; }
+  .menu-directory__topbar :deep(.news-masthead__sun) { top: 8px; transform: translateX(-50%) scale(.72); }
+  .menu-directory__topbar :deep(.news-masthead__brand-name) { margin-top: 18px; }
+  .menu-directory__close { width: 44px; height: 44px; flex-basis: 44px; }
+  .menu-directory__close svg { width: 28px; height: 28px; }
   .menu-directory__row { grid-template-columns: 70px 12px minmax(0, 1fr); gap: 8px; }
   .menu-directory__category { font-size: 15px; }
   .menu-directory__children { gap: 8px 12px; }

@@ -24,6 +24,9 @@ defineProps({
 .pa-homepage .pa-strip__text { position: absolute; right: 0; bottom: 0; left: 0; padding: 22px 8px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); font-size: 12px; font-weight: 600; line-height: 1.4; }
 .pa-homepage .pa-strip__text em { display: block; color: #ffb400; font-size: 11px; font-style: normal; }
 .pa-homepage .pa-strip__card:hover .pa-strip__text { text-decoration: underline; }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .pa-homepage .pa-strip__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
 @media (max-width: 860px) {
   .pa-homepage .pa-strip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

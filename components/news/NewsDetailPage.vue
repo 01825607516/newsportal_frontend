@@ -1,11 +1,45 @@
 <script setup lang="ts">
 import { LATEST_LIMIT } from '~/data/sections'
 
-const route = useRoute()
 const router = useRouter()
 const runtime = useRuntimeConfig()
 const props = defineProps<{ identifier: string }>()
 const newsId = computed(() => String(props.identifier || '').trim())
+const { settings, loaded: settingsLoaded, error: settingsError } = useSiteSettings()
+const articles = ref<any[]>([])
+const activeId = ref('')
+const loadingNext = ref(false)
+const noMoreNews = ref(false)
+const scrollSentinel = ref<HTMLElement | null>(null)
+let articleObserver: IntersectionObserver | undefined
+
+const article = computed(() => articles.value.find((item) => String(item.id) === activeId.value) || articles.value[0])
+const articleMode = computed(() => settings.value.news_scroll_mode === 'category' ? 'category' : 'latest')
+const categoryCursor = (item: any) => String(item?.categoryChild2Id || item?.categoryChild1Id || item?.categoryId || '')
+const newsScrollLimit = computed(() => {
+  const value = Number(settings.value.news_scroll_limit || 6)
+  return Number.isInteger(value) && value >= 1 && value <= 50 ? value : 6
+})
+const scrollSettingsReady = computed(() => settingsLoaded.value || Boolean(settingsError.value) || Object.keys(settings.value).length > 0)
+
+function addArticle(item: any) {
+  const id = String(item?.id || '')
+  if (!id) return
+  const index = articles.value.findIndex((existing) => String(existing.id) === id)
+  if (index >= 0) articles.value[index] = { ...articles.value[index], ...item }
+  else articles.value.push(item)
+}
+
+function updateActiveArticle(id: string) {
+  if (!id || id === activeId.value) return
+  activeId.value = id
+  const current = articles.value.find((item) => String(item.id) === id)
+  if (!current) return
+  const nextPath = newsLink(current)
+  if (import.meta.client && nextPath && window.location.pathname !== nextPath) {
+    window.history.replaceState(window.history.state, '', nextPath)
+  }
+}
 
 function goBack() {
   const previousRoute = router.options.history.state.back
@@ -19,32 +53,126 @@ function goBack() {
 
 const { data: response, pending, error, refresh } = useFetch(() => `/api/news/${encodeURIComponent(newsId.value || '0')}`, {
   key: computed(() => `news-article-${newsId.value}`),
-  watch: [newsId],
+  watch: false,
   immediate: Boolean(newsId.value)
 })
 
-const article = computed(() => response.value?.data)
-const safeDetails = computed(() => sanitizeArticleHtml(article.value?.details || ''))
+watch(() => response.value?.data, async (item) => {
+  if (!item) return
+  if (!articles.value.length || !articles.value.some((loaded) => String(loaded.id) === String(item.id))) {
+    articles.value = [item]
+    activeId.value = String(item.id)
+  } else addArticle(item)
+  await nextTick()
+  observeLoadedArticles()
+}, { immediate: true })
+
+watch(newsId, async (identifier) => {
+  if (!identifier) return
+  const loaded = articles.value.find((item) => String(item.id) === identifier || String(item.slug) === identifier)
+  if (loaded) {
+    updateActiveArticle(String(loaded.id))
+    document.querySelector(`[data-scroll-article="${CSS.escape(String(loaded.id))}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return
+  }
+  try {
+    const result = await $fetch<{ data?: any }>(`/api/news/${encodeURIComponent(identifier)}`)
+    if (result.data) {
+      articles.value = [result.data]
+      activeId.value = String(result.data.id)
+      noMoreNews.value = false
+      window.scrollTo({ top: 0 })
+      await nextTick()
+      observeLoadedArticles()
+    }
+  } catch { /* the normal error state handles an unavailable article */ }
+})
+
 const pageTitle = computed(() => article.value?.title || 'সংবাদ')
-const displayPublishedAt = computed(() => String(article.value?.publishedAt || '').replace(/(\b\d{1,2}:\d{2}):\d{2}\b/, '$1'))
+
+async function loadNextBatch() {
+  if (loadingNext.value || noMoreNews.value || !articles.value.length || !scrollSettingsReady.value) return
+  const remaining = newsScrollLimit.value - articles.value.length
+  if (remaining <= 0) { noMoreNews.value = true; return }
+  loadingNext.value = true
+  const limit = Math.min(1, remaining)
+  try {
+    const last = articles.value[articles.value.length - 1]
+    const query = new URLSearchParams({ after_id: String(last.id), limit: String(limit) })
+    if (articleMode.value === 'category' && categoryCursor(last)) query.set('category_id', categoryCursor(last))
+    const batch = await $fetch<{ data?: any[]; hasMore?: boolean }>(`/api/news/scroll?${query}`)
+    const nextArticles = Array.isArray(batch.data) ? batch.data : []
+    if (!nextArticles.length) { noMoreNews.value = true; return }
+    nextArticles.forEach(addArticle)
+    noMoreNews.value = !batch.hasMore || articles.value.length >= newsScrollLimit.value
+    await nextTick()
+    observeLoadedArticles()
+  } catch (loadError) {
+    console.error('Could not load the next news batch:', loadError)
+  } finally {
+    loadingNext.value = false
+  }
+}
+function checkScrollBoundary() {
+  if (!import.meta.client || !scrollSentinel.value || loadingNext.value || noMoreNews.value || articles.value.length >= newsScrollLimit.value) return
+  if (scrollSentinel.value.getBoundingClientRect().top <= window.innerHeight + 300) void loadNextBatch()
+}
+let lastScrollY = 0
+let hasScrolledDown = false
+function onScrollDown() {
+  const currentScrollY = window.scrollY
+  const scrollingDown = currentScrollY > lastScrollY
+  lastScrollY = currentScrollY
+  if (scrollingDown) {
+    hasScrolledDown = true
+    checkScrollBoundary()
+  }
+}
+watch(scrollSettingsReady, (ready) => {
+  if (ready && hasScrolledDown) checkScrollBoundary()
+})
+
+function observeLoadedArticles() {
+  if (!import.meta.client) return
+  if (articleObserver) {
+    document.querySelectorAll<HTMLElement>('[data-scroll-article]').forEach((element) => articleObserver?.observe(element))
+  }
+}
+onMounted(() => {
+  lastScrollY = window.scrollY
+  articleObserver = new IntersectionObserver((entries) => {
+    const visible = entries.filter((entry) => entry.isIntersecting)
+      .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0]
+    const id = visible?.target.getAttribute('data-scroll-article')
+    if (id) updateActiveArticle(id)
+  }, { rootMargin: '-18% 0px -62% 0px', threshold: 0 })
+  // Fetch one more story when the reader scrolls near the end of the loaded story.
+  window.addEventListener('scroll', onScrollDown, { passive: true })
+  observeLoadedArticles()
+})
+
+onBeforeUnmount(() => {
+  articleObserver?.disconnect()
+  window.removeEventListener('scroll', onScrollDown)
+})
 
 
 // ---- শেয়ার (Facebook / WhatsApp / লিংক কপি) ----
 const copied = ref(false)
 const copyMessage = ref('')
 let copyFeedbackTimer: ReturnType<typeof setTimeout> | undefined
-const pageUrl = () => (import.meta.client ? new URL(route.fullPath, window.location.origin).href : '')
-const shareLinks = computed(() => {
-  const url = encodeURIComponent(pageUrl())
-  const title = encodeURIComponent(pageTitle.value)
+const pageUrl = (story: any = article.value) => (import.meta.client && story ? new URL(newsLink(story), window.location.origin).href : '')
+const shareLinksFor = (story: any) => {
+  const url = encodeURIComponent(pageUrl(story))
+  const title = encodeURIComponent(story?.title || '')
   return [
     { key: 'fb', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}` },
     { key: 'x', label: 'X', href: `https://x.com/intent/tweet?url=${url}&text=${title}` },
     { key: 'wa', label: 'WhatsApp', href: `https://wa.me/?text=${title}%20${url}` }
   ]
-})
-async function copyLink() {
-  const url = pageUrl()
+}
+async function copyLink(story: any = article.value) {
+  const url = pageUrl(story)
   if (!url) return
 
   let success = false
@@ -75,14 +203,9 @@ async function copyLink() {
 }
 
 // ---- সাইডবারের "সর্বশেষ" (৫টি) আর নিচের "আরও দেখুন" (এই খবরের related) ----
-const { stories, latestStories: pickLatest, relatedStories: pickRelated } = useNewsFeed()
+const { stories, latestStories: pickLatest } = useNewsFeed()
 const currentArticleId = computed(() => String(article.value?.id || newsId.value))
 const latestStories = computed(() => pickLatest(LATEST_LIMIT, currentArticleId.value))
-const relatedStories = computed(() => {
-  // Feed-e ei khobor-er category id thake; na thakle article-er category nam diye milai.
-  const inFeed = stories.value.find((story) => String(story.id) === currentArticleId.value)
-  return pickRelated(inFeed || { id: currentArticleId.value, category: (article.value as any)?.category }, stories.value.length)
-})
 
 useHead(() => ({
   title: pageTitle.value,
@@ -173,7 +296,7 @@ function sanitizeArticleHtml(html: string): string {
         </svg>
         <span>পেছনে ফিরুন</span>
       </button>
-      <div v-if="pending" class="article-state" role="status"><LoadingSpinner label="সংবাদটি লোড হচ্ছে" /></div>
+      <div v-if="pending && !articles.length" class="article-state" role="status"><LoadingSpinner :track="false" label="সংবাদটি লোড হচ্ছে" /></div>
       <section v-else-if="!newsId" class="article-state" role="alert">এই সংবাদটি খুঁজে পাওয়া যায়নি।</section>
       <section v-else-if="error || !article" class="article-state" role="alert">
         <p>সংবাদটি এখন দেখা যাচ্ছে না। এটি প্রকাশিত কি না যাচাই করুন।</p>
@@ -184,40 +307,45 @@ function sanitizeArticleHtml(html: string): string {
       </section>
 
       <div v-else class="article-layout">
-        <article class="article">
-          <header class="article-head">
-            <p class="article-category">{{ article.category }}</p>
-            <h1>{{ article.title }}</h1>
-            <p v-if="article.excerpt" class="article-excerpt">{{ article.excerpt }}</p>
-            <div v-if="article.reporters?.length || article.reporter" class="article-byline-row">
-              <span v-if="article.reporters?.length" class="article-byline">প্রতিবেদক:
-                <template v-for="(reporter, i) in article.reporters" :key="reporter.id"><template v-if="i">, </template><NuxtLink class="article-byline__link" :to="reporterLink(reporter)"><b>{{ reporter.name }}</b></NuxtLink></template>
-              </span>
-              <span v-else-if="article.reporter" class="article-byline">প্রতিবেদক: <b>{{ article.reporter }}</b></span>
-            </div>
-            <div class="article-meta">
-              <time v-if="displayPublishedAt">প্রকাশ: {{ displayPublishedAt }}</time>
-              <div class="article-meta__actions" role="group" aria-label="শেয়ার ও সংরক্ষণ">
-                <div class="article-meta__social">
-                  <a v-for="item in shareLinks" :key="item.key" :class="['article-meta__social-link', `article-meta__social-link--${item.key}`]" :href="item.href" :aria-label="`${item.label}-এ শেয়ার করুন`" :title="`${item.label}-এ শেয়ার করুন`" target="_blank" rel="noopener noreferrer">{{ item.key === 'fb' ? 'f' : item.key === 'x' ? '𝕏' : 'WA' }}</a>
-                  <button class="article-meta__social-link article-meta__copy" type="button" :aria-label="copied ? 'লিংক কপি হয়েছে' : 'লিংক কপি করুন'" :title="copied ? 'লিংক কপি হয়েছে' : 'লিংক কপি করুন'" @click="copyLink">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l2-2A5 5 0 0 0 12 3.93l-1.15 1.15M14 11a5 5 0 0 0-7.07 0l-2 2A5 5 0 0 0 12 20.07l1.15-1.15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  </button>
-                </div>
-                <SaveButton :news-id="article.id" variant="icon" />
+        <div class="article-scroll-column">
+          <TransitionGroup name="news-scroll" tag="div" class="article-scroll-items">
+          <article v-for="entry in articles" :key="entry.id" class="article" :data-scroll-article="entry.id">
+            <header class="article-head">
+              <p class="article-category">{{ entry.category }}</p>
+              <h1>{{ entry.title }}</h1>
+              <p v-if="entry.excerpt" class="article-excerpt">{{ entry.excerpt }}</p>
+              <div v-if="entry.reporters?.length || entry.reporter" class="article-byline-row">
+                <span v-if="entry.reporters?.length" class="article-byline">Reporter:
+                  <template v-for="(reporter, i) in entry.reporters" :key="reporter.id || `${entry.id}-${i}`"><template v-if="i">, </template><NuxtLink v-if="reporter.id" class="article-byline__link" :to="reporterLink(reporter)"><b>{{ reporter.name }}</b></NuxtLink><b v-else>{{ reporter.name }}</b></template>
+                </span>
+                <span v-else-if="entry.reporter" class="article-byline">Reporter: <b>{{ entry.reporter }}</b></span>
               </div>
-            </div>
-          </header>
-
-          <figure v-if="article.image" class="article-cover">
-            <img :src="article.image" :alt="article.imageCaption || article.title">
-            <figcaption v-if="article.imageCaption">{{ article.imageCaption }}</figcaption>
-          </figure>
-
-          <div v-if="safeDetails" class="article-body" v-html="safeDetails"></div>
-          <NewsCardGrid title="আরও দেখুন" :stories="relatedStories" :cols="3" />
-        </article>
-
+              <div class="article-meta">
+                <time v-if="entry.publishedAt">Published: {{ String(entry.publishedAt).replace(/(\b\d{1,2}:\d{2}):\d{2}\b/, '$1') }}</time>
+                <div class="article-meta__actions" role="group" aria-label="Share and save">
+                  <div class="article-meta__social">
+                    <a v-for="item in shareLinksFor(entry)" :key="item.key" :class="['article-meta__social-link', `article-meta__social-link--${item.key}`]" :href="item.href" :aria-label="`Share on ${item.label}`" :title="`Share on ${item.label}`" target="_blank" rel="noopener noreferrer">{{ item.key === 'fb' ? 'f' : item.key === 'x' ? 'X' : 'WA' }}</a>
+                    <button class="article-meta__social-link article-meta__copy" type="button" aria-label="Copy link" title="Copy link" @click="copyLink(entry)">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7.07 0l2-2A5 5 0 0 0 12 3.93l-1.15 1.15M14 11a5 5 0 0 0-7.07 0l-2 2A5 5 0 0 0 12 20.07l1.15-1.15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    </button>
+                  </div>
+                  <SaveButton :news-id="entry.id" variant="icon" />
+                </div>
+              </div>
+            </header>
+            <figure v-if="entry.image" class="article-cover">
+              <img :src="entry.image" :alt="entry.imageCaption || entry.title" loading="lazy">
+              <figcaption v-if="entry.imageCaption">{{ entry.imageCaption }}</figcaption>
+            </figure>
+            <div v-if="entry.details" class="article-body" v-html="sanitizeArticleHtml(entry.details)"></div>
+            <hr class="article-scroll-divider">
+          </article>
+          </TransitionGroup>
+          <div ref="scrollSentinel" class="article-scroll-sentinel" aria-live="polite">
+            <LoadingSpinner v-if="loadingNext" :track="false" label="Loading more news" />
+            <span v-else-if="noMoreNews">No more news in this feed.</span>
+          </div>
+        </div>
         <aside class="article-side">
           <section v-if="latestStories.length" class="side-box">
             <h2 class="side-title">সর্বশেষ</h2>
@@ -246,6 +374,11 @@ function sanitizeArticleHtml(html: string): string {
 .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 2.5rem; align-items: start; animation: news-in .6s ease-out both; }
 @keyframes news-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .article { min-width: 0; }
+.article-scroll-column { min-width: 0; }
+.news-scroll-enter-active { transition: opacity .4s ease, transform .4s ease; }
+.news-scroll-enter-from { opacity: 0; transform: translateY(24px); }
+.article-scroll-divider { margin: 2.5rem 0; border: 0; border-top: 1px solid #ddd; }
+.article-scroll-sentinel { min-height: 4rem; display: flex; align-items: center; justify-content: center; color: #777; }
 .article-meta__social-link { display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: #fff; font: 700 1rem/1 Arial, sans-serif; text-decoration: none; cursor: pointer; }
 .article-meta__social-link:hover { filter: brightness(.88); }
 .article-meta__social-link--fb { background: #1877f2; font-size: 1.25rem; }

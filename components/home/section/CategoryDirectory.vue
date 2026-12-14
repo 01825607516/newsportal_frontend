@@ -32,6 +32,9 @@ const { backendImageAtSize } = useBackendImage()
 .pa-homepage .pa-category-card p { margin: 5px 0 6px; font-size: 11px; line-height: 1.5; }
 .pa-homepage .pa-category-card__headlines { margin: 0; padding: 0; list-style: none; }
 .pa-homepage .pa-category-card__headlines li { padding: 5px 0; border-top: 1px solid #ddd; font-size: 11px; line-height: 1.4; }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .pa-homepage .pa-category-directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
   .pa-homepage .pa-category-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

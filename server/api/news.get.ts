@@ -7,33 +7,30 @@ type ApiRows<T> = { data?: T[] }
 type NewsRow = {
   news_id: number | string
   news_headline: string
+  news_slug?: string
   news_details_brief?: string
+  news_sub_headline?: string
   news_reporter?: string
+  reporter_names?: string
   news_status?: number | string
   cat_id?: number | string
   cat_child_1?: number | string
   cat_child_2?: number | string
+  category_name?: string
+  category_en_name?: string
+  sub_category_name?: string
+  sub_category_en_name?: string
+  sub_sub_category_name?: string
+  sub_sub_category_en_name?: string
   news_pub_date?: string
   news_pub_time?: string
+  published_at?: string
   news_type?: number | string
-}
-
-type NewsInfo = {
-  news_id: number | string
-  news_slug?: string
-  news_sub_headline?: string
-  news_details?: string
+  cover_img?: string
+  cover_caption?: string
   img_caption?: string
-}
-
-type NewsImage = {
-  news_id: number | string
-  media_type?: number | string
-  img_path?: string
-  caption?: string
-  is_cover?: number | string | boolean
-  section_no?: number | string
   video_link?: string
+  video_links?: string
 }
 
 type Category = {
@@ -65,7 +62,6 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const headers = { Authorization: `Bearer ${token}` }
   const query = getQuery(event)
   const requestedCategoryId = typeof query.category_id === 'string' ? query.category_id : ''
   const requestedCategoryLevel = typeof query.category_level === 'string' ? query.category_level : '1'
@@ -74,108 +70,97 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid category filter.' })
   }
 
-  const tableUrl = (table: string, query: Record<string, string>) => {
-    const params = new URLSearchParams(query)
-    return `${base}/api/v1/tables/${table}?${params.toString()}`
-  }
-
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' }
   const cacheKey = `${requestedCategoryId ? `news:${requestedCategoryLevel}:${requestedCategoryId}` : 'news:all'}:page:${requestedPage}`
 
   try {
     return await cachedServerRequest(cacheKey, 60_000, async () => {
-    const [newsResult, infoResult, imageResult, categoryResult] = await Promise.all([
-      $fetch<ApiRows<NewsRow>>(tableUrl('news_common_info', {
-        per_page: '100', page: String(requestedPage), order_by: 'news_pub_date', direction: 'desc',
-        fields: 'news_id,news_headline,news_details_brief,news_reporter,news_status,cat_id,cat_child_1,cat_child_2,news_pub_date,news_pub_time,news_type',
-        ...(requestedCategoryId ? {
-          [`filter[${requestedCategoryLevel === '1' ? 'cat_id' : requestedCategoryLevel === '2' ? 'cat_child_1' : 'cat_child_2'}]`]: requestedCategoryId
-        } : {})
-      }), { headers }),
-      $fetch<ApiRows<NewsInfo>>(tableUrl('news_info', {
-        per_page: '200', fields: 'news_id,news_slug,news_sub_headline,img_caption'
-      }), { headers }),
-      $fetch<ApiRows<NewsImage>>(tableUrl('news_image_info', {
-        per_page: '200', fields: 'news_id,media_type,img_path,caption,is_cover,video_link'
-      }), { headers }),
-      $fetch<ApiRows<Category>>(tableUrl('categories', {
-        per_page: '200',
-        order_by: 'sort_order', direction: 'asc',
-        fields: 'id,parent_id,level,sort_order,header_visibility,title,name,en_name,key_name,keywords,description,image_path,status',
-        'filter[status]': '1'
-      }), { headers })
-    ])
+      // The reader API returns joined news, slug, category names and cover media in one query.
+      // Keep categories as a separate, longer-lived cache for the site menu.
+      const [newsResult, categoryRows] = await Promise.all([
+        $fetch<ApiRows<NewsRow>>(`${base}/api/v1/news`, {
+          query: {
+            per_page: '100',
+            page: String(requestedPage),
+            ...(requestedCategoryId ? { category_id: requestedCategoryId } : {})
+          },
+          headers,
+          timeout: 5_000
+        }),
+        cachedServerRequest('news:categories', 300_000, async () => {
+          const params = new URLSearchParams({
+            per_page: '200',
+            order_by: 'sort_order',
+            direction: 'asc',
+            fields: 'id,parent_id,level,sort_order,header_visibility,title,name,en_name,key_name,keywords,description,image_path,status',
+            'filter[status]': '1'
+          })
+          const result = await $fetch<ApiRows<Category>>(`${base}/api/v1/tables/categories?${params}`, { headers, timeout: 3_000 })
+          return result.data || []
+        }).catch((error) => {
+          console.warn('News category request failed:', error?.data?.message || error?.message || error)
+          return []
+        })
+      ])
 
-    const infoById = new Map((infoResult.data || []).map((row) => [String(row.news_id), row]))
-    const imagesById = new Map<string, NewsImage[]>()
-    for (const image of imageResult.data || []) {
-      const key = String(image.news_id)
-      imagesById.set(key, [...(imagesById.get(key) || []), image])
-    }
+      const categoriesWithImages = categoryRows.map((category) => ({
+        ...category,
+        imageUrl: category.image_path
+          ? newsImageUrl(category.image_path, base, 500, config.public.imageAd)
+          : null,
+        children: [] as Category[]
+      }))
+      const categoryMap = new Map(categoriesWithImages.map((category) => [String(category.id), category]))
+      const categories: Category[] = []
+      for (const category of categoriesWithImages) {
+        const parentId = category.parent_id == null ? '' : String(category.parent_id)
+        const parent = parentId ? categoryMap.get(parentId) : undefined
+        if (parent) parent.children?.push(category)
+        else categories.push(category)
+      }
 
-    const categoryRows = (categoryResult.data || []).map((category) => ({
-      ...category,
-      imageUrl: category.image_path
-        ? newsImageUrl(category.image_path, base, 500, config.public.imageAd)
-        : null,
-      children: [] as Category[]
-    }))
-    const categoryMap = new Map(categoryRows.map((category) => [String(category.id), category]))
-    const categories: Category[] = []
-    for (const category of categoryRows) {
-      const parentId = category.parent_id == null ? '' : String(category.parent_id)
-      const parent = parentId ? categoryMap.get(parentId) : undefined
-      if (parent) parent.children?.push(category)
-      else categories.push(category)
-    }
+      const categoryNameById = new Map(categoriesWithImages.map((category) => [
+        String(category.id), category.name || category.en_name || category.title || 'News'
+      ]))
 
-    const categoryById = new Map(categoryRows.map((category) => [
-      String(category.id), category.name || category.en_name || category.title || 'News'
-    ]))
+      const publicNewsStatuses = new Set([1, 2, 3, 5, 6])
+      const data = (newsResult.data || [])
+        .filter((row) => row.news_status == null || publicNewsStatuses.has(Number(row.news_status)))
+        .map((row) => {
+          const id = String(row.news_id)
+          const categoryIds = [row.cat_child_2, row.cat_child_1, row.cat_id].filter(Boolean).map(String)
+          const categoryNames = [
+            row.sub_sub_category_name, row.sub_sub_category_en_name,
+            row.sub_category_name, row.sub_category_en_name,
+            row.category_name, row.category_en_name,
+            ...categoryIds.map((categoryId) => categoryNameById.get(categoryId))
+          ].filter(Boolean) as string[]
+          const category = row.sub_sub_category_name || row.sub_category_name || row.category_name
+            || categoryIds.map((categoryId) => categoryNameById.get(categoryId)).find(Boolean)
+            || 'News'
 
-    const publicNewsStatuses = new Set([1, 2, 3, 5, 6])
-    const data = (newsResult.data || [])
-      .filter((row) => publicNewsStatuses.has(Number(row.news_status)))
-      .map((row) => {
-        const id = String(row.news_id)
-        const images = imagesById.get(id) || []
-        const cover = images.find((image) => Boolean(Number(image.is_cover))) || images[0]
-        const video = images.find((image) => Number(image.media_type) === 2 && image.video_link)
-        const slug = infoById.get(id)?.news_slug
-        const categoryIds = Number(row.news_type) === 3
-          ? [row.cat_child_1, row.cat_child_2, row.cat_id]
-          : [row.cat_id]
-        const categoryNames = categoryIds
-          .map((categoryId) => categoryMap.get(String(categoryId)))
-          .filter(Boolean)
-          .flatMap((category) => [category?.key_name, category?.en_name, category?.name, category?.title])
+          return {
+            id,
+            categorySlug: categorySlugFromNames(categoryNames),
+            // Missing/invalid status must not promote an ordinary news item to lead status.
+            newsStatus: row.news_status == null || row.news_status === '' ? 0 : Number(row.news_status),
+            categoryId: String(row.cat_id ?? ''),
+            categoryChild1Id: String(row.cat_child_1 ?? ''),
+            categoryChild2Id: String(row.cat_child_2 ?? ''),
+            title: row.news_headline,
+            excerpt: row.news_details_brief || row.news_sub_headline || '',
+            reporter: row.reporter_names || row.news_reporter || '',
+            category,
+            publishedAt: row.published_at || [row.news_pub_date, row.news_pub_time].filter(Boolean).join(' '),
+            image: newsImageUrl(row.cover_img, base, 500, config.public.imageAd),
+            imageCaption: row.cover_caption || row.img_caption || '',
+            videoUrl: row.video_link || String(row.video_links || '').split(',')[0] || '',
+            slug: row.news_slug || id,
+            type: Number(row.news_type) || 1
+          }
+        })
 
-        return {
-          id,
-          categorySlug: categorySlugFromNames(categoryNames),
-          newsStatus: Number(row.news_status),
-          categoryId: String(row.cat_id ?? ''),
-          categoryChild1Id: String(row.cat_child_1 ?? ''),
-          categoryChild2Id: String(row.cat_child_2 ?? ''),
-          title: row.news_headline,
-          excerpt: row.news_details_brief || infoById.get(id)?.news_sub_headline || '',
-          reporter: row.news_reporter || '',
-          category: categoryById.get(String(row.cat_child_2 || row.cat_child_1 || row.cat_id))
-            || categoryById.get(String(row.cat_id))
-            || 'News',
-          publishedAt: [row.news_pub_date, row.news_pub_time].filter(Boolean).join(' '),
-          image: newsImageUrl(cover?.img_path, base, 500, config.public.imageAd),
-          imageCaption: cover?.caption || infoById.get(id)?.img_caption || '',
-          videoUrl: video?.video_link || '',
-          slug: slug || id,
-          type: Number(row.news_type) || 1
-        }
-      })
-
-    // The API query sorts by publish date only; include publish time so today's
-    // latest stories appear first as well.
-    data.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || Number(b.id) - Number(a.id))
-
-    return { data, categories }
+      return { data, categories }
     })
   } catch (error: any) {
     console.error('News API request failed:', error?.data?.message || error?.message || error)

@@ -5,6 +5,7 @@
         <HomeTopGrid
           :top-stories="topStories"
           :lead-stories="leadStories"
+          :secondary-lead-stories="secondaryLeadStories"
           :selected-stories="selectedStories"
           :latest-stories="latestStories"
         />
@@ -25,7 +26,7 @@
 //   data / hisab  -> composables/useHomeFeed.js
 //   UI + style    -> components/home/*.vue  (ar section layout: components/home/section/*.vue)
 const {
-  topStories, leadStories, selectedStories, latestStories,
+  topStories, leadStories, secondaryLeadStories, selectedStories, latestStories,
   topics, videos, tabs, stripStories,
   sportsLead, sportsPair, sportsSide,
   bdLead, bdMid, bdRight, bdStories,
@@ -46,5 +47,5 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.legacy-page { --pa-w: min(1240px, calc(100% - 32px)); background: #fff; }
+.legacy-page { --pa-w: min(1240px, calc(100% - clamp(24px, 4vw, 48px))); background: #fff; }
 </style>

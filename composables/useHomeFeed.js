@@ -40,6 +40,53 @@ export const useHomeFeed = () => {
     timeLabel: timeAgo(story.publishedAt)
   })))
   const inSection = (key) => stories.value.filter((story) => categoryMatches(story, SECTION_PATTERNS[key]))
+
+  // The general homepage feed is capped at 100 rows. Load the sports category
+  // separately so older sports stories can fill the existing right-hand column.
+  const findCategory = (items, pattern) => {
+    for (const category of items || []) {
+      const names = [category.title, category.name, category.en_name, category.key_name]
+      if (names.some((name) => pattern.test(String(name || '')))) return category
+      const child = findCategory(category.children, pattern)
+      if (child) return child
+    }
+    return null
+  }
+  const fetchSectionStories = (key) => {
+    const categoryId = computed(() => String(findCategory(categories.value, SECTION_PATTERNS[key])?.id || ''))
+    const { data: sectionData, refresh } = useFetch('/api/news', {
+      key: `home-${key}-category-feed`,
+      query: computed(() => ({ category_id: categoryId.value, category_level: '1' })),
+      server: false,
+      immediate: false,
+      watch: false,
+      default: () => ({ data: [] })
+    })
+    watch(categoryId, (id) => {
+      if (id) void refresh()
+    }, { immediate: true })
+    return computed(() => (sectionData.value?.data || []).map((story) => ({
+      ...story,
+      summary: story.excerpt || '',
+      image: story.image || NO_IMAGE,
+      mediaType: Number(story.type) === 3 ? 'video' : 'image',
+      timeLabel: timeAgo(story.publishedAt)
+    })))
+  }
+  const categorySportsStories = fetchSectionStories('sports')
+  const categoryBangladeshStories = fetchSectionStories('bangladesh')
+  const categoryWorldStories = fetchSectionStories('world')
+  const categoryEntertainmentStories = fetchSectionStories('entertainment')
+  const categoryLifestyleStories = fetchSectionStories('lifestyle')
+  const categoryBusinessStories = fetchSectionStories('business')
+  const mergeStoriesById = (primary, fallback) => {
+    const seen = new Set()
+    return [...primary, ...fallback].filter((story) => {
+      if (seen.has(story.id)) return false
+      seen.add(story.id)
+      return true
+    })
+  }
   let clockTimer
   onMounted(() => { clockTimer = setInterval(() => { nowTick.value = Date.now() }, 60000) })
   onBeforeUnmount(() => clearInterval(clockTimer))
@@ -48,6 +95,28 @@ export const useHomeFeed = () => {
   const topStories = computed(() => storiesByStatus(2).slice(0, 8))
   const leadStories = computed(() => storiesByStatus(1).slice(0, 3))
   const selectedStories = computed(() => storiesByStatus(6).slice(0, 6))
+  const secondaryLeadStories = computed(() => {
+    const explicit = leadStories.value.slice(1, 3)
+    const missing = 2 - explicit.length
+    if (missing <= 0) return explicit
+
+    // The current feed may have fewer than three status-1 leads. Fill only the
+    // missing visual slots from image-backed status-5 stories that are not already
+    // shown in the top, breaking, latest, lead, or selected groups.
+    const alreadyShown = new Set([
+      ...leadStories.value,
+      ...topStories.value,
+      ...storiesByStatus(3),
+      ...stories.value.slice(0, LATEST_LIMIT),
+      ...selectedStories.value
+    ].map((story) => story.id))
+    return [
+      ...explicit,
+      ...storiesByStatus(5)
+        .filter((story) => !alreadyShown.has(story.id) && story.image && story.image !== NO_IMAGE)
+        .slice(0, missing)
+    ]
+  })
   const latestStories = computed(() => stories.value.slice(0, LATEST_LIMIT))
 
   // আলোচিত বিষয়: শুধু trending/top news (newsStatus 2) থেকে category chip তৈরি হয়।
@@ -86,26 +155,26 @@ export const useHomeFeed = () => {
   const stripStories = computed(() => storiesByStatus(3).slice(0, 4))
 
   // ---- খেলা ----
-  const sportsStories = computed(() => inSection('sports'))
+  const sportsStories = computed(() => mergeStoriesById(categorySportsStories.value, inSection('sports')))
   const sportsLead = computed(() => sportsStories.value[0] || blankStory)
   const sportsPair = computed(() => sportsStories.value.slice(1, 3))
   const sportsSide = computed(() => sportsStories.value.slice(3, 6))
 
   // ---- বাংলাদেশ ----
-  const bdStories = computed(() => inSection('bangladesh'))
+  const bdStories = computed(() => mergeStoriesById(categoryBangladeshStories.value, inSection('bangladesh')))
   const bdLead = computed(() => bdStories.value[0] || blankStory)
   const bdMid = computed(() => bdStories.value.slice(1, 4))
   const bdRight = computed(() => bdStories.value.slice(4, 6))
 
   // ---- বিশ্ব ----
-  const worldStories = computed(() => inSection('world'))
+  const worldStories = computed(() => mergeStoriesById(categoryWorldStories.value, inSection('world')))
   const worldLead = computed(() => worldStories.value[0] || blankStory)
   const worldCards = computed(() => worldStories.value.slice(1, 5))
 
   // ---- বাকি সেকশন (বিনোদন, জীবনযাপন, বাণিজ্য, আপনার জন্য, ছবি, বিভাগসমূহ) — সব API থেকে ----
-  const entertainmentStories = computed(() => inSection('entertainment'))
-  const lifestyleStories = computed(() => inSection('lifestyle'))
-  const businessStories = computed(() => inSection('business'))
+  const entertainmentStories = computed(() => mergeStoriesById(categoryEntertainmentStories.value, inSection('entertainment')))
+  const lifestyleStories = computed(() => mergeStoriesById(categoryLifestyleStories.value, inSection('lifestyle')))
+  const businessStories = computed(() => mergeStoriesById(categoryBusinessStories.value, inSection('business')))
   // ছবি = news_type 2
   const photoSlides = computed(() => stories.value
     .filter((story) => Number(story.type) === 2)
@@ -152,7 +221,7 @@ export const useHomeFeed = () => {
   })
 
   return {
-    topStories, leadStories, selectedStories, latestStories,
+    topStories, leadStories, secondaryLeadStories, selectedStories, latestStories,
     topics, videos, tabs, stripStories,
     sportsLead, sportsPair, sportsSide,
     bdLead, bdMid, bdRight, bdStories,

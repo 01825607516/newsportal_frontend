@@ -36,6 +36,8 @@ export default defineNuxtConfig({
         { name: 'description', content: '' }
       ],
       link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
         { rel: 'stylesheet', href: '/css/bootstrap.min.css' },
         { rel: 'stylesheet', href: '/css/font-icons.css' },
         { rel: 'stylesheet', href: '/css/style.css' },
