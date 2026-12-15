@@ -46,7 +46,7 @@
             <NuxtLink :to="sectionPath(item.slug)">{{ item.label }}</NuxtLink>
             <ul v-if="item.children.length" class="news-header__dropdown">
               <li v-for="child in item.children" :key="child.id">
-                <NuxtLink :to="{ path: sectionPath(item.slug), query: { sub: child.id } }">{{ child.label }}</NuxtLink>
+                <NuxtLink :to="`${sectionPath(item.slug)}/${child.slug}`">{{ child.label }}</NuxtLink>
               </li>
             </ul>
           </li>
@@ -95,7 +95,7 @@ useHead(() => ({
   link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
 }))
 const { categories } = useNewsFeed({ immediate: !isArticlePage.value })
-const menuItems = useMenu(categories) // data/sections.js + backend sub-category (dropdown)
+const menuItems = useMenu(categories, { headerOnly: true }) // Top 11 header categories plus their visible sub-categories.
 const sectionPath = (slug) => slug === 'latest' ? '/collection/latest' : `/${slug}`
 const dateNow = useState('news-masthead-date', () => new Date().toISOString())
 const currentDate = computed(() => new Date(dateNow.value))

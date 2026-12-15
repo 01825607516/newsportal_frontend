@@ -47,7 +47,14 @@ export default defineEventHandler(async (event) => {
 
       return {
         data,
-        reporter: response.meta?.reporter ? { id: String(response.meta.reporter.id), name: response.meta.reporter.name } : null,
+        reporter: response.meta?.reporter ? {
+          id: String(response.meta.reporter.id),
+          name: response.meta.reporter.name,
+          meta_title: response.meta.reporter.meta_title || '',
+          meta_description: response.meta.reporter.meta_description || '',
+          meta_keywords: response.meta.reporter.meta_keywords || '',
+          meta_image_url: response.meta.reporter.meta_image_url || ''
+        } : null,
         meta: {
           page: Number(response.meta?.page) || page,
           lastPage: Number(response.meta?.last_page) || 1,

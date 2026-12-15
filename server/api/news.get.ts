@@ -50,6 +50,11 @@ type Category = {
   description?: string
   image_path?: string
   imageUrl?: string | null
+  meta_title?: string
+  meta_description?: string
+  meta_keywords?: string
+  meta_image_path?: string
+  metaImageUrl?: string | null
   children?: Category[]
 }
 
@@ -100,7 +105,7 @@ export default defineEventHandler(async (event) => {
       $fetch<ApiRows<Category>>(tableUrl('categories', {
         per_page: '200',
         order_by: 'sort_order', direction: 'asc',
-        fields: 'id,parent_id,level,sort_order,header_visibility,title,name,en_name,key_name,keywords,description,image_path,status',
+        fields: 'id,parent_id,level,sort_order,header_visibility,title,name,en_name,key_name,keywords,description,image_path,meta_title,meta_description,meta_keywords,meta_image_path,status',
         'filter[status]': '1'
       }), { headers })
     ])
@@ -116,6 +121,9 @@ export default defineEventHandler(async (event) => {
       ...category,
       imageUrl: category.image_path
         ? newsImageUrl(category.image_path, base, 500, config.public.imageAd)
+        : null,
+      metaImageUrl: category.meta_image_path
+        ? newsImageUrl(category.meta_image_path, base, 1200)
         : null,
       children: [] as Category[]
     }))

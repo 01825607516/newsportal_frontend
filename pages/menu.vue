@@ -10,7 +10,7 @@
             <NuxtLink
               v-for="child in item.children"
               :key="child.id"
-              :to="{ path: sectionPath(item.slug), query: { sub: child.id } }"
+              :to="`${sectionPath(item.slug)}/${child.slug}`"
               :style="{ marginInlineStart: `${(child.depth - 1) * 14}px` }"
             >{{ child.label }}</NuxtLink>
           </nav>

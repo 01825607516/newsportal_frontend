@@ -35,14 +35,7 @@ const {
 const { settings: site, brandName } = useSiteSettings()
 
 useLegacyPage({ title: 'News Home', font: 'https://fonts.googleapis.com/css?family=Roboto:400,700', color: null, body_class: 'style-default style-rounded', gmap: false })
-useHead(() => ({
-  title: site.value.web_title || brandName.value || 'News Home',
-  htmlAttrs: { lang: 'bn' },
-  meta: [
-    { name: 'description', content: site.value.web_description || '' },
-    { name: 'keywords', content: site.value.web_keyword || '' }
-  ]
-}))
+usePageSeo(() => ({ title: site.value.web_title || brandName.value || 'News Home' }))
 </script>
 
 <style scoped>

@@ -4,6 +4,8 @@ export type SiteSettings = {
   web_title?: string | null
   web_keyword?: string | null
   web_description?: string | null
+  default_meta_image_path?: string | null
+  default_meta_image_path_url?: string | null
   brand_logo_url?: string | null
   brand_logo_path_url?: string | null
   brand_logo_alt?: string | null
@@ -73,7 +75,6 @@ export const safeUrl = (value?: string | null): string => {
 export function useSiteSettings(options: { immediate?: boolean } = {}) {
   const { data, pending, error, refresh } = useFetch<{ data?: SiteSettings }>('/api/site-settings', {
     key: 'site-settings',
-    server: false,
     immediate: options.immediate ?? true,
     default: () => readCache<{ data?: SiteSettings }>(CACHE_KEY) as any
   })

@@ -3,7 +3,7 @@
     <h1 class="lp__title">{{ title }}</h1>
     <!-- উপ-বিভাগ (backend-এর sub-category): রাজধানী • জেলা • ... -->
     <nav v-if="subLinks.length" class="lp__sub" aria-label="উপ-বিভাগ">
-      <NuxtLink v-if="!worldStyle" :to="{ path: route.path }" :class="{ 'is-on': !subLinks.some((link) => link.active) }">সব</NuxtLink>
+      <NuxtLink v-if="!worldStyle" :to="allLink" :class="{ 'is-on': !subLinks.some((link) => link.active) }">সব</NuxtLink>
       <template v-for="(link, index) in subLinks" :key="link.id">
         <span v-if="!worldStyle || index > 0" aria-hidden="true">•</span>
         <NuxtLink :to="link.to" :class="{ 'is-on': link.active }">{{ link.label }}</NuxtLink>
@@ -140,6 +140,7 @@ const props = defineProps({
 
 const emit = defineEmits(['load-more'])
 const route = useRoute()
+const allLink = computed(() => props.subLinks.find((link) => link.active)?.to || { path: route.path })
 const { backendImageAtSize } = useBackendImage()
 const visibleCount = ref(props.moreStep)
 watch(() => props.moreStep, (value) => { visibleCount.value = value })

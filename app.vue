@@ -13,6 +13,7 @@
 
 <script setup>
 const pageLoading = ref(false)
+usePageSeo()
 </script>
 
 <style>

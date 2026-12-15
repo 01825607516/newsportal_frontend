@@ -1,12 +1,18 @@
 <script setup lang="ts">
 const route = useRoute()
 const { backendImageAtSize } = useBackendImage()
-const { brandName } = useSiteSettings()
 
 const reporterId = computed(() => String(route.query.id || '').trim())
 const page = ref(1)
 const stories = ref<any[]>([])
-const reporter = ref<{ id: string; name: string } | null>(null)
+const reporter = ref<{
+  id: string
+  name: string
+  meta_title?: string
+  meta_description?: string
+  meta_keywords?: string
+  meta_image_url?: string
+} | null>(null)
 const lastPage = ref(1)
 const total = ref(0)
 const loading = ref(false)
@@ -38,9 +44,12 @@ function loadMore() {
 
 watch(reporterId, () => { reporter.value = null; load(true) }, { immediate: true })
 
-useHead(() => ({
-  title: `${reporter.value?.name || 'প্রতিবেদক'}${brandName.value ? ` | ${brandName.value}` : ''}`,
-  htmlAttrs: { lang: 'bn' }
+usePageSeo(() => ({
+  title: reporter.value?.meta_title || reporter.value?.name,
+  description: reporter.value?.meta_description,
+  keywords: reporter.value?.meta_keywords,
+  image: reporter.value?.meta_image_url,
+  type: 'profile'
 }))
 </script>
 
