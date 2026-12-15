@@ -25,7 +25,7 @@
       </article>
 
       <div class="pa-secondary-leads">
-        <article v-for="story in leadStories.slice(1, 3)" :key="story.id" class="pa-secondary-lead">
+        <article v-for="story in secondaryLeadStories" :key="story.id" class="pa-secondary-lead">
           <NuxtLink class="story-link pa-secondary-lead__image-link" :aria-label="story.title" :to="newsLink(story)">
             <img v-backend-image :src="backendImageAtSize(story.image, 100)" :alt="story.imageCaption">
             <span v-if="story.mediaType === 'video'" class="pa-video-mark" aria-label="ভিডিও">▶</span>
@@ -75,6 +75,7 @@ const topStoryImage = (source) => backendImageAtSize(source, 100)
 defineProps({
   topStories: { type: Array, default: () => [] },
   leadStories: { type: Array, default: () => [] },
+  secondaryLeadStories: { type: Array, default: () => [] },
   selectedStories: { type: Array, default: () => [] },
   latestStories: { type: Array, default: () => [] }
 })
@@ -91,18 +92,18 @@ defineProps({
 .pa-homepage .pa-top-story h3 { grid-column: 1; grid-row: 1; font-size: 16px; }
 .pa-homepage .pa-top-story--with-image p { grid-column: 1 / -1; grid-row: 2; }
 .pa-homepage .pa-top-story--with-image time { grid-column: 1 / -1; grid-row: 3; }
-.pa-homepage .pa-lead-story { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 14px; padding: 4px 0 14px; border-bottom: 2px solid #ccc; }
+.pa-homepage .pa-lead-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 4px 0 14px; border-bottom: 2px solid #ccc; }
 .pa-homepage .pa-lead-story__image-link, .pa-homepage .pa-secondary-lead__image-link, .pa-homepage .pa-selected-story__image-link, .pa-homepage .pa-latest-story__image-link { position: relative; display: block; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.pa-homepage .pa-lead-story__image-link { width: 200px; max-width: 100%; }
+.pa-homepage .pa-lead-story__image-link { width: 100%; max-width: 100%; }
 .pa-homepage .pa-lead-story__image-link img { display: block; width: 100%; height: auto; object-fit: contain; }
-.pa-homepage .pa-lead-story__body h3 { font-size: 22px; font-weight: 600; line-height: 1.45; }
+.pa-homepage .pa-lead-story__body h3 { font-size: 24px; font-weight: 600; line-height: 1.45; }
 .pa-homepage .pa-lead-story__body p { font-size: 15px; }
 .pa-homepage .pa-secondary-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 2px solid #ccc; }
 .pa-homepage .pa-secondary-lead { display: grid; grid-template-columns: minmax(0, 1fr) 100px; column-gap: 8px; align-content: start; padding: 10px 8px 10px 0; }
 .pa-homepage .pa-secondary-lead + .pa-secondary-lead { padding-left: 9px; border-left: 1px solid #ddd; }
 .pa-homepage .pa-secondary-lead__image-link { grid-column: 2; grid-row: 1; align-self: start; }
-.pa-homepage .pa-secondary-lead__image-link { width: 100px; max-width: 100%; }
-.pa-homepage .pa-secondary-lead__image-link img { display: block; width: 100%; height: auto; object-fit: contain; }
+.pa-homepage .pa-secondary-lead__image-link { width: 100px; max-width: 100%; aspect-ratio: 1.5; overflow: hidden; }
+.pa-homepage .pa-secondary-lead__image-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pa-homepage .pa-secondary-lead h3 { grid-column: 1; grid-row: 1; font-size: 16px; font-weight: 600; }
 .pa-homepage .pa-secondary-lead p { grid-column: 1 / -1; }
 .pa-homepage .pa-secondary-lead time { grid-column: 1 / -1; }
@@ -144,6 +145,7 @@ defineProps({
   .pa-homepage .pa-featured-news { order: 2; }
   .pa-homepage .pa-latest-news { order: 3; display: block; }
   .pa-homepage .pa-latest-news__ads { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 18px; }
+  .pa-homepage .pa-lead-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
   .pa-homepage .pa-lead-story__body h3 { font-size: 21px; }
 }
 </style>

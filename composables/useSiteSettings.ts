@@ -1,6 +1,8 @@
 export type SiteSettings = {
   portal_name?: string | null
   portal_link?: string | null
+  news_scroll_mode?: 'latest' | 'category' | string | null
+  news_scroll_limit?: number | string | null
   web_title?: string | null
   web_keyword?: string | null
   web_description?: string | null

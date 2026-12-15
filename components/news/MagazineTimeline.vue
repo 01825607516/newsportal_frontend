@@ -104,7 +104,7 @@ const items = [
 </script>
 
 <style scoped>
-.mt { margin: 6px 0 10px; color: #111; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.mt { margin: 6px 0 10px; color: #111; font-family: 'Noto Serif Bengali', sans-serif; }
 .mt__btnwrap { display: flex; justify-content: center; margin: 34px 0 6px; }
 .mt__btn { padding: 11px 30px; border: 1px solid #111; background: #111; color: #fff; font: inherit; font-size: 15px; letter-spacing: .02em; cursor: pointer; transition: background .2s, color .2s; }
 .mt__btn:hover { background: #fff; color: #111; }

@@ -36,4 +36,9 @@ const { backendImageAtSize } = useBackendImage()
   .pa-homepage .pa-cards4__item:nth-child(odd) { padding-left: 0; border-left: 0; }
   .pa-homepage .pa-cards4__item:nth-child(even) { padding-right: 0; }
 }
+@media (min-width: 861px) and (max-width: 1100px) {
+  .pa-homepage .pa-cards4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pa-homepage .pa-cards4__item:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+  .pa-homepage .pa-cards4__item:nth-child(3n) { padding-right: 0; }
+}
 </style>

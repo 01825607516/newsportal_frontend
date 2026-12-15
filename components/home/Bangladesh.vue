@@ -15,8 +15,9 @@
         <option value="">উপজেলা</option>
         <option v-for="upazila in homeUpazilas" :key="upazila" :value="upazila">{{ upazila }}</option>
       </select>
-      <button type="submit"><span aria-hidden="true">⌕</span> খুঁজুন</button>
+      <button type="submit" :disabled="areaSearching"><span aria-hidden="true">⌕</span> {{ areaSearching ? 'খোঁজা হচ্ছে…' : 'খুঁজুন' }}</button>
     </form>
+    <p v-if="areaMessage" class="pa-area-filter__message" role="status">{{ areaMessage }}</p>
     <div class="pa-bd__grid">
       <article class="pa-bd__lead">
         <NuxtLink class="story-link pa-img-btn" :to="newsLink(bdLead)"><img v-backend-image :src="backendImageAtSize(bdLead.image, 1000)" :alt="bdLead.title"></NuxtLink>
@@ -50,12 +51,14 @@
 <script setup>
 import { PLACEHOLDER_DIVISIONS, PLACEHOLDER_DISTRICTS, PLACEHOLDER_UPAZILAS } from '~/data/areas'
 
-defineProps({
+const props = defineProps({
   bdLead: { type: Object, required: true },
   bdMid: { type: Array, default: () => [] },
-  bdRight: { type: Array, default: () => [] }
+  bdRight: { type: Array, default: () => [] },
+  bdStories: { type: Array, default: () => [] }
 })
 const { backendImageAtSize } = useBackendImage()
+const { categories } = useNewsFeed()
 
 // আমার এলাকার খবর (বিভাগ/জেলা/উপজেলা)
 //    expected: { divisions: string[], districts: { [বিভাগ]: string[] }, upazilas: { [জেলা]: string[] } }
@@ -68,11 +71,50 @@ const areaUpazilas = computed(() => areaFromApi.value?.upazilas ?? PLACEHOLDER_U
 const homeArea = reactive({ division: '', district: '', upazila: '' })
 const homeDistricts = computed(() => areaDistricts.value[homeArea.division] || [])
 const homeUpazilas = computed(() => areaUpazilas.value[homeArea.district] || [])
-const searchBangladesh = () => {
-  const query = homeArea.upazila || homeArea.district || homeArea.division
-  return navigateTo(query
-    ? { path: '/search', query: { q: query } }
-    : '/bangladesh')
+const areaMessage = ref('')
+const areaSearching = ref(false)
+const bangladeshCategoryId = computed(() => {
+  const roots = categories.value || []
+  const score = (category) => {
+    const names = [category.name, category.title, category.en_name, category.key_name].map((name) => String(name || '').toLocaleLowerCase())
+    if (names.some((name) => /bangladesh|বাংলাদেশ/.test(name))) return 3
+    if (names.some((name) => /national|জাতীয়|জাতীয়/.test(name))) return 2
+    if (names.some((name) => /local|স্থানীয়|স্থানীয়/.test(name))) return 1
+    return 0
+  }
+  return roots
+    .map((category) => ({ category, score: score(category) }))
+    .filter((row) => row.score > 0)
+    .sort((a, b) => b.score - a.score)[0]?.category?.id || ''
+})
+const searchBangladesh = async () => {
+  const area = homeArea.upazila || homeArea.district || homeArea.division
+  if (!area) {
+    areaMessage.value = 'খবর খুঁজতে আগে বিভাগ, জেলা বা উপজেলা নির্বাচন করুন।'
+    return
+  }
+  areaMessage.value = ''
+  if (!bangladeshCategoryId.value) {
+    areaMessage.value = 'বাংলাদেশ বিভাগের খবর খোঁজা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।'
+    return
+  }
+
+  areaSearching.value = true
+  try {
+    const result = await $fetch('/api/search', {
+      query: { q: area, category_id: String(bangladeshCategoryId.value), sort: 'newest', page: '1' }
+    })
+    const story = result?.data?.[0]
+    if (story) {
+      await navigateTo(newsLink(story))
+      return
+    }
+    areaMessage.value = `${area} এলাকায় কোনো খবর পাওয়া যায়নি।`
+  } catch {
+    areaMessage.value = 'খবর খুঁজতে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।'
+  } finally {
+    areaSearching.value = false
+  }
 }
 </script>
 
@@ -81,9 +123,10 @@ const searchBangladesh = () => {
 .pa-homepage .pa-area-filter { display: grid; grid-template-columns: minmax(150px, 1fr) repeat(3, minmax(110px, 1.15fr)) auto; gap: 12px; align-items: center; margin: 0 0 12px; padding: 14px 20px; background: #e5f2fd; }
 .pa-homepage .pa-area-filter strong { display: flex; align-items: center; gap: 8px; color: #111; font-size: 15px; white-space: nowrap; }
 .pa-homepage .pa-area-filter strong span { color: #e21b23; font-size: 20px; }
-.pa-homepage .pa-area-filter select { width: 100%; min-width: 0; height: 40px; padding: 7px 10px; border: 1px solid #cad2d9; border-radius: 3px; background: #fff; color: #444; font: 14px Shurjo, 'Noto Sans Bengali', sans-serif; }
+.pa-homepage .pa-area-filter select { width: 100%; min-width: 0; height: 40px; padding: 7px 10px; border: 1px solid #cad2d9; border-radius: 3px; background: #fff; color: #444; font: 14px 'Noto Serif Bengali', sans-serif; }
 .pa-homepage .pa-area-filter select:disabled { color: #999; background: #f6f8fa; }
-.pa-homepage .pa-area-filter button { height: 40px; padding: 0 18px; border: 0; border-radius: 3px; background: #0d4ca1; color: #fff; font: 15px Shurjo, 'Noto Sans Bengali', sans-serif; white-space: nowrap; cursor: pointer; }
+.pa-homepage .pa-area-filter button { height: 40px; padding: 0 18px; border: 0; border-radius: 3px; background: #0d4ca1; color: #fff; font: 15px 'Noto Serif Bengali', sans-serif; white-space: nowrap; cursor: pointer; }
+.pa-homepage .pa-area-filter__message { margin: 8px 0 12px; color: #a12626; }
 .pa-homepage .pa-bd__grid { display: grid; grid-template-columns: minmax(0, 35fr) minmax(0, 38fr) minmax(0, 25fr); margin-top: 16px; }
 .pa-homepage .pa-bd__grid > * { min-width: 0; padding: 0 14px; }
 .pa-homepage .pa-bd__grid > *:first-child { padding-left: 0; }

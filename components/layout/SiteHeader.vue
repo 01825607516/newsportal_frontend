@@ -1,14 +1,8 @@
 <template>
-  <div class="site-header">
+  <div class="site-header__masthead">
     <div class="news-masthead">
       <div class="news-masthead__inner">
-        <a href="/" class="news-masthead__logo" :class="{ 'news-masthead__logo--image': logoUrl }" :aria-label="visibleBrandName || 'Home'">
-          <img v-if="logoUrl" :src="logoUrl" :alt="site.brand_logo_alt || visibleBrandName" class="news-masthead__logo-img">
-          <template v-else>
-            <span class="news-masthead__sun" aria-hidden="true"></span>
-            <span class="news-masthead__brand-name">{{ visibleBrandName }}</span>
-          </template>
-        </a>
+        <SiteBrand />
         <div class="news-masthead__details">
           <div class="news-masthead__date">
             <time :datetime="gregorianIso">
@@ -39,7 +33,8 @@
         </div>
       </div>
     </div>
-    <header class="news-header">
+  </div>
+  <header class="news-header">
       <nav class="news-header__bar" aria-label="প্রধান নেভিগেশন">
         <ul class="news-header__links">
           <li v-for="item in menuItems" :key="item.slug" :class="{ 'has-sub': item.children.length }">
@@ -71,26 +66,20 @@
             <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="9.5"/><path d="m21 21 7 7"/></svg>
             <span>খুঁজুন</span>
           </NuxtLink>
-          <button class="news-header__action news-header__language" type="button">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c4 4 6 8 6 13s-2 9-6 13c-4-4-6-8-6-13s2-9 6-13Z"/></svg>
-            <span>Eng</span>
-          </button>
           <NuxtLink class="news-header__action news-header__menu" to="/menu" aria-label="মেনু দেখুন">
             <span></span><span></span><span></span>
           </NuxtLink>
         </div>
       </nav>
-    </header>
-  </div>
+  </header>
 </template>
 
 <script setup>
 // Shared site header: logo, date, social links and main menu.
 const route = useRoute()
 const isArticlePage = computed(() => route.path === '/news' || Boolean(route.params.newsSlug || route.params.videoSlug))
-const { logoUrl, faviconUrl, socials, settings: site, brandName } = useSiteSettings()
+const { faviconUrl, socials } = useSiteSettings()
 const hasSocials = computed(() => Object.values(socials.value).some(Boolean))
-const visibleBrandName = computed(() => brandName.value || 'আমার নিউজ')
 useHead(() => ({
   link: [{ key: 'portal-favicon', rel: 'icon', href: faviconUrl.value || '/img/favicon.ico' }]
 }))
@@ -169,14 +158,8 @@ async function onLogout() {
 }
 .news-masthead { width: 100%; border-bottom: 1px solid #eee; background: #fff; }
 .news-masthead__inner { display: flex; width: var(--pa-w); min-height: 92px; align-items: center; justify-content: space-between; gap: 24px; margin: 0 auto; }
-.news-masthead__logo { position: relative; display: flex; min-height: 78px; align-items: center; justify-content: flex-start; gap: 12px; color: #171717; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; font-size: 46px; font-weight: 900; letter-spacing: -2px; line-height: 1; text-decoration: none; white-space: nowrap; }
-.news-masthead__logo { flex: 0 0 250px; }
-.news-masthead__sun { position: absolute; top: 2px; left: 51%; width: 56px; height: 56px; transform: translateX(-50%); background: repeating-conic-gradient(#f13a2c 0deg 5deg, transparent 5deg 24deg); -webkit-mask: radial-gradient(circle, transparent 0 14px, #000 15px); mask: radial-gradient(circle, transparent 0 14px, #000 15px); }
-.news-masthead__sun::after { position: absolute; top: 16px; left: 16px; width: 24px; height: 24px; border-radius: 50%; background: #f13a2c; content: ''; }
-.news-masthead__brand-name { position: relative; z-index: 1; }
-.news-masthead__logo:not(.news-masthead__logo--image) .news-masthead__brand-name { margin-top: 24px; }
 .news-masthead__details { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 32px; }
-.news-masthead__date { color: #555; font: 14px/1.55 Shurjo, 'Noto Sans Bengali', sans-serif; text-align: right; white-space: nowrap; }
+.news-masthead__date { color: #555; font: 14px/1.55 'Noto Serif Bengali', sans-serif; text-align: right; white-space: nowrap; }
 .news-masthead__date time { display: flex; flex-direction: column; }
 .news-masthead__socials { display: flex; flex: 0 0 auto; align-items: center; gap: 14px; }
 .news-masthead__socials a { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: #fff; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
@@ -194,23 +177,20 @@ async function onLogout() {
 .news-header__bar { width: var(--pa-w); min-height: 58px; justify-content: space-between; margin: 0 auto; padding: 0; }
 .news-header__links { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 16px; margin: 0; padding: 0 14px 0 0; overflow-x: auto; scrollbar-width: none; list-style: none; }
 .news-header__links::-webkit-scrollbar { display: none; }
-.news-header__links a, .news-header__action { color: #111; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.news-header__links a, .news-header__action { color: #111; font-family: 'Noto Serif Bengali', sans-serif; }
 .news-header__links a, .news-header__action { font-size: 14px; font-weight: 500; line-height: 1.3; text-decoration: none; white-space: nowrap; }
 .news-header__links a { display: flex; height: 100%; align-items: center; }
 .news-header__links a:hover, .news-header__action:hover { color: #bd3131; }
 .news-header__actions { flex: 0 0 auto; }
 .news-header__action { display: flex; min-width: 60px; align-items: center; justify-content: center; gap: 6px; padding: 0 9px; border: 0; border-left: 1px solid #dedede; background: #fff; cursor: pointer; }
 .news-header__action svg { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: #555; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
-.news-header__language { min-width: 52px; background: #fbe8e8; }
 .news-header__menu { min-width: 42px; flex-direction: column; gap: 3px; padding: 0 12px; margin: 0; }
 .news-header__menu span { display: block; width: 16px; height: 2px; border-radius: 2px; background: #292929; }
-.news-masthead__logo-img { display: block; width: auto; max-width: 240px; max-height: 70px; flex: 0 0 auto; object-fit: contain; }
 @media (max-width: 1050px) {
   .news-header { margin-top: 0; }
   .news-header__bar { padding: 0 10px; overflow-x: auto; }
   .news-header__links { justify-content: flex-start; gap: 18px; overflow-x: auto; }
   .news-masthead__inner { gap: 20px; }
-  .news-masthead__logo { flex-basis: 230px; }
   .news-masthead__details { gap: 18px; }
   .news-masthead__date { font-size: 12px; }
   .news-masthead__socials { gap: 10px; }
@@ -218,8 +198,6 @@ async function onLogout() {
 }
 @media (max-width: 760px) {
   .news-masthead__inner { width: calc(100% - 20px); min-height: 0; flex-direction: column; gap: 4px; padding: 6px 0 10px; }
-  .news-masthead__logo { flex: none; min-height: 66px; justify-content: center; font-size: 38px; }
-  .news-masthead__sun { top: -2px; transform: translateX(-50%) scale(.75); }
   .news-masthead__details { width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
   .news-masthead__date { font-size: 10px; line-height: 1.45; text-align: center; white-space: normal; }
   .news-masthead__socials { gap: 10px; }
@@ -232,13 +210,12 @@ async function onLogout() {
   .news-header__links a, .news-header__action { font-size: 13px; }
   .news-header__action { min-width: 40px; padding: 0 7px; }
   .news-header__action span { display: none; }
-  .news-header__language span { display: inline; }
   .news-header__action svg { width: 17px; height: 17px; }
-  .news-header__language { min-width: 46px; }
 }
 
 .news-header__links > li { position: relative; display: flex; }
-.site-header { --pa-w: min(1240px, calc(100% - 32px)); }
+.site-header__masthead { position: relative; z-index: 1; width: 100%; background: #fff; --pa-w: min(1240px, calc(100% - clamp(24px, 4vw, 48px))); }
+.news-header { position: sticky; top: 0; z-index: 1000; }
 .news-header__links > li > a { position: relative; padding: 0 2px; transition: color .15s ease; }
 .news-header__links > li > a::before { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: #c83232; content: ''; transform: scaleX(0); transform-origin: left; transition: transform .15s ease; }
 .news-header__links > li > a:hover::before, .news-header__links > li > a:focus-visible::before { transform: scaleX(1); }

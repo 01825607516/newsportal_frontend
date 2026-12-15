@@ -153,7 +153,7 @@ useHead(() => ({ title: `${category.value.label} সংবাদ${brandName.valu
 </script>
 
 <style scoped>
-.bc-page { min-height: 100vh; padding: 24px 0 0; color: #111; background: #fff; font-family: Shurjo, 'Noto Sans Bengali', sans-serif; }
+.bc-page { min-height: 100vh; padding: 24px 0 0; color: #111; background: #fff; font-family: 'Noto Serif Bengali', sans-serif; }
 .bc-container { width: min(1024px, calc(100% - 36px)); margin: 0 auto; }
 .bc-heading { margin-bottom: 16px; }
 .bc-breadcrumb { display: inline-block; margin-bottom: 4px; color: #555; font-size: 13px; text-decoration: none; }
@@ -185,7 +185,7 @@ useHead(() => ({ title: `${category.value.label} সংবাদ${brandName.valu
 .bc-link { display: block; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .bc-link:hover { color: #b5262d; }
 .bc-tabs__head { display: flex; border-top: 2px solid #999; border-bottom: 2px solid #999; }
-.bc-tabs__head button { position: relative; min-width: 72px; padding: 8px 10px; border: 0; background: transparent; color: #222; font: 15px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
+.bc-tabs__head button { position: relative; min-width: 72px; padding: 8px 10px; border: 0; background: transparent; color: #222; font: 15px 'Noto Serif Bengali', sans-serif; cursor: pointer; }
 .bc-tabs__head button.is-active::after { position: absolute; right: 0; bottom: -2px; left: 0; height: 3px; background: #e21b23; content: ''; }
 .bc-tabs ol { margin: 0; padding: 0; list-style: none; }
 .bc-tabs li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding: 9px 0; border-bottom: 1px solid #ddd; }
@@ -193,10 +193,10 @@ useHead(() => ({ title: `${category.value.label} সংবাদ${brandName.valu
 .bc-tabs li .bc-link { font-size: 13px; font-weight: 600; line-height: 1.45; }
 .bc-area { display: grid; gap: 9px; margin-top: 18px; padding-top: 12px; border-top: 2px solid #ddd; }
 .bc-area h2 { margin: 0 0 2px; color: #0875ce; font-size: 16px; font-weight: 600; }
-.bc-area select, .bc-area input { width: 100%; min-width: 0; min-height: 38px; padding: 7px 9px; border: 1px solid #d6d6d6; border-radius: 2px; background: white; color: #333; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; }
+.bc-area select, .bc-area input { width: 100%; min-width: 0; min-height: 38px; padding: 7px 9px; border: 1px solid #d6d6d6; border-radius: 2px; background: white; color: #333; font: 13px 'Noto Serif Bengali', sans-serif; }
 .bc-area select:disabled { color: #999; background: #f7f7f7; }
-.bc-area > button[type='submit'], .bc-more { min-height: 38px; padding: 7px 14px; border: 0; border-radius: 3px; background: #0875e1; color: white; font: 15px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
-.bc-area .bc-area__clear { min-height: 28px; border: 0; background: transparent; color: #1674c8; font: 13px Shurjo, 'Noto Sans Bengali', sans-serif; cursor: pointer; }
+.bc-area > button[type='submit'], .bc-more { min-height: 38px; padding: 7px 14px; border: 0; border-radius: 3px; background: #0875e1; color: white; font: 15px 'Noto Serif Bengali', sans-serif; cursor: pointer; }
+.bc-area .bc-area__clear { min-height: 28px; border: 0; background: transparent; color: #1674c8; font: 13px 'Noto Serif Bengali', sans-serif; cursor: pointer; }
 .bc-feed { width: min(580px, 100%); margin: 22px auto 54px; }
 .bc-feed > h2 { margin: 0; padding: 9px 0; border-top: 2px solid #aaa; color: #555; font-size: 17px; font-weight: 500; }
 .bc-feed__item { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 14px; align-items: start; padding: 12px 0; border-top: 2px solid #ddd; }

@@ -43,6 +43,10 @@ export default defineEventHandler(async (event) => {
     return {
       data: {
         id: String(news.news_id),
+        categoryId: String(news.cat_id || ''),
+        categoryChild1Id: String(news.cat_child_1 || ''),
+        categoryChild2Id: String(news.cat_child_2 || ''),
+        type: Number(news.news_type) || 1,
         title: news.news_headline,
         excerpt: news.news_details_brief || news.news_sub_headline || '',
         details: news.news_details || '',

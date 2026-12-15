@@ -112,7 +112,7 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 </script>
 
 <style scoped>
-.lp { font-family: Shurjo, 'Noto Sans Bengali', sans-serif; color: #111; }
+.lp { font-family: 'Noto Serif Bengali', sans-serif; color: #111; }
 .lp__title { margin: 6px 0 14px; padding: 0; border: 0 !important; color: #d71920; font-size: 22px; font-weight: 700; }
 .lp__msg { padding: 28px 0; color: #555; }
 .lp a { color: inherit; text-decoration: none; }

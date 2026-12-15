@@ -129,7 +129,7 @@ useHead(() => ({
 </template>
 
 <style scoped>
-.auth-page { min-height: 60vh; padding: 2.5rem 1rem 4rem; background: #fff; color: #1d1d1f; font-family: 'Noto Sans Bengali', Shurjo, sans-serif; }
+.auth-page { min-height: 60vh; padding: 2.5rem 1rem 4rem; background: #fff; color: #1d1d1f; font-family: 'Noto Serif Bengali', sans-serif; }
 .auth-card { width: min(100%, 440px); margin: 0 auto; padding: 1.6rem 1.6rem 1.4rem; border: 1px solid #e3e3e3; border-top: 3px solid #d71920; background: #fff; }
 .auth-tabs { display: flex; gap: 1.4rem; margin-bottom: 1rem; border-bottom: 1px solid #ddd; }
 .auth-tabs button { margin-bottom: -1px; padding: .5rem 0; border: 0; border-bottom: 3px solid transparent; background: none; color: #666; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
