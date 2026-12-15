@@ -154,6 +154,7 @@ async function onLogout() {
 <style scoped>
 .news-header {
   position: relative; z-index: 20; width: 100%; margin-top: 0;
+  --pa-w: min(1240px, calc(100% - clamp(24px, 4vw, 48px)));
   border-top: 1px solid #eee; border-bottom: 2px solid #c83232; background: #fff;
 }
 .news-masthead { width: 100%; border-bottom: 1px solid #eee; background: #fff; }
